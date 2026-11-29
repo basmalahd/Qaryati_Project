@@ -107,3 +107,21 @@ def test_unknown_route_uses_unified_error_and_request_id(client):
     assert set(r.json()) == ERROR_KEYS
     assert r.json()["traceId"] == "abc123"
     assert r.headers["x-request-id"] == "abc123"
+
+def test_role_change_is_audited_with_actor_and_before_after(client, session_factory):
+    register(client)  # becomes user 1 (viewer)
+    make_admin(session_factory)  # becomes user 2 (admin)
+    admin_token = login(client, "admin@example.com", "AdminPass123").json()["access_token"]
+    admin_id = client.get(f"{API}/users/me", headers=bearer(admin_token)).json()["id"]
+
+    r = client.patch(f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(admin_token))
+    assert r.status_code == 200
+
+    logs = client.get(f"{API}/audit-logs?entity_type=user", headers=bearer(admin_token))
+    assert logs.status_code == 200
+    entries = [e for e in logs.json()["items"] if e["entity_id"] == 1]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["action"] == "update"
+    assert entry["user_id"] == admin_id
+    assert entry["changes"] == {"before": {"role": "viewer"}, "after": {"role": "editor"}}
