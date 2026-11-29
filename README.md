@@ -9,7 +9,7 @@ Qaryati is an API-centric backend for structured, source-backed information abou
 **Architecture:** layered (API, services, repositories, models); see [docs/architecture.md](docs/architecture.md).  
 **Out of scope:** user interface, municipal service management.
 
-## Run
+
 
 ## Run
 
