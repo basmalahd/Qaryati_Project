@@ -63,8 +63,35 @@ Same code, same data, same queries, different number of concurrent users:
 Processing one request takes about 15 ms; the remaining ~100 ms under load is waiting time.
 The API ran as one process (`uvicorn ... --reload`), so concurrent requests were served
 one behind another and throughput flattened at about 80 req/s.
-We did not directly record CPU usage of the container during the load, so this is the
-explanation best supported by the latency data, not a profiler result.
+CPU usage was measured later; see section 2.5. It is not a profiler result.
+
+### 2.5 CPU usage during load (repeat run)
+
+To check the queueing explanation with a direct measurement, the read test (`read.js`, 20 VUs,
+same data and settings) was repeated while `docker stats` sampled the CPU of the containers about
+every 3 seconds. One core is 100 %. Averages cover the steady-load samples (21 per run). Raw
+samples: `performance/results/cpu-1worker.txt` and `performance/results/cpu-4workers.txt`.
+
+The absolute latencies of this run differ from section 4 (with one worker the average was
+113 ms there and 227 ms here). We did not investigate the difference, so only ratios within each
+section should be compared.
+
+| | 1 worker | 4 workers |
+|---|---|---|
+| avg / p95 latency | 227 ms / 409 ms | 72 ms / 185 ms |
+| Throughput | 53 req/s | 97 req/s |
+| Error rate | 0 % | 0 % |
+| API container CPU (avg, max) | 131 %, 159 % | 198 %, 244 % |
+| Database container CPU (avg, max) | 59 %, 76 % | 76 %, 138 % |
+
+With one worker the API container was saturated at roughly 1.3 cores for the whole test. With
+four workers it used about 2 cores, and throughput rose by 83 % while the CPU used rose by 51 %,
+so each unit of CPU served more requests (about 0.40 and 0.49 req/s per 1 % CPU). This is
+consistent with less time spent waiting behind a single process. The 4-worker run did not
+reach 400 %, and we did not find out what held it back (k6, the database and the host share the
+machine, and the test itself has think time). The database CPU also rose, so it is not idle; we
+did not investigate whether it becomes the next bottleneck. Each figure is a single run, and the
+`docker stats` percentages are for the whole container, not for a single process.
 
 ## 3. Improvement applied
 
@@ -114,7 +141,8 @@ Reading the tables:
 
 ## 6. Next steps (not done)
 
-- Measure with CPU and per-worker metrics during load to find what limits the 4-worker setup.
+- Measure per-worker CPU during load to find out why the 4-worker setup does not use all the CPU
+  available.
 - Re-run `EXPLAIN` on a larger dataset; add a `pg_trgm` GIN index only if the search becomes
   the dominant cost.
 - Replace the in-memory rate limiter with a shared store (for example Redis) before relying on it
