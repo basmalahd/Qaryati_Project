@@ -19,8 +19,9 @@ The course specification leaves internal engineering choices to the team. This t
 | Testing | Unit tests with fakes (no DB/network) + integration tests over HTTP; coverage gate 90% | ADR-009, `docs/testing-strategy.md` |
 | Git workflow | Feature branches, PRs, reviewer rotation, focused commits | `CONTRIBUTING.md` |
 | Configuration | `pydantic-settings` from environment/`.env`; secrets never committed; JWT secret must be 32+ chars | `.env.example` |
-| Rate limiting (API) | Implemented with rate-limit responses (HTTP 429) | ADR-010 |
+| Rate limiting (API) | Per-IP sliding window in memory (login 5/min, register 3/min, general 120/min), HTTP 429 with `Retry-After`; per process, so a shared store such as Redis is needed for exact limits with several workers | ADR-010, ADR-012 |
 | Structured logging | Structured logging implemented | ADR-011 |
 | CORS, environment configs, CI, Docker production setup | Implemented: secure CORS, environment configuration, GitHub Actions CI, and production Docker setup | PRs #14, #16, #18 |
-| Database indexing and caching of reads | **Planned** (Hanaa), based on k6 measurements | ADR-012 |
+| Database indexing | No search index added: `EXPLAIN ANALYZE` showed the database takes about 2 % of the request time, so a `pg_trgm` index could not remove the measured latency. The bottleneck was a single uvicorn process, fixed with 4 workers | ADR-012, `docs/performance.md` |
+| Caching | **Cached:** geocoding responses (24 h for hits, 1 h for empty results; failures never cached), because the provider is slow, rate-limited and its data rarely changes. **Not cached:** village, population and content reads, which must show edits and verification status immediately; caching them would need invalidation tied to the audit log and verification workflow, for no measured gain. Caches are per process | ADR-006, ADR-012 |
 | Load testing and performance report | Implemented: k6 load tests, benchmark results and local production validation report | PRs #19, #22, `docs/performance.md` |
