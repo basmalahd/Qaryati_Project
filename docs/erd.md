@@ -1,11 +1,12 @@
 # Database schema (ERD)
 
-PostgreSQL 16, managed with Alembic migrations (`alembic/versions/0001` ... `0006`).
+PostgreSQL 16, managed with Alembic migrations (`alembic/versions/0001` ... `0007`).
 Every fact that can be disputed (population, names, relations) can point to a row in `sources`.
 
 ```mermaid
 erDiagram
     governorates ||--o{ villages : "contains"
+    local_authorities |o--o{ villages : "administers"
     villages ||--o{ village_names : "has alternative names"
     villages ||--o{ population_records : "has population history"
     villages ||--o{ nearby_places : "has relations (from)"
@@ -31,6 +32,13 @@ erDiagram
         varchar name_en UK
     }
 
+    local_authorities {
+        int id PK
+        varchar name_ar UK
+        varchar name_en
+        varchar authority_type "municipality, village_council, joint_services_council, other"
+    }
+
     villages {
         int id PK
         varchar slug UK
@@ -43,6 +51,7 @@ erDiagram
         float elevation_m
         float area_km2
         int governorate_id FK
+        int local_authority_id FK "nullable"
         timestamptz created_at
         timestamptz updated_at
     }

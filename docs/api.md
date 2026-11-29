@@ -34,7 +34,7 @@ Design rationale: [ADR-002](adr/002-authentication.md).
 | Read any data | yes | yes | yes | yes |
 | Create / update villages, names, nearby places, sources, population values, history, landmarks, heritage, economy, facilities | | | yes | yes |
 | Change a population record's verification status | | yes | | yes |
-| Delete anything, create governorates, read audit log, change user roles | | | | yes |
+| Delete anything, create governorates and local authorities, read audit log, change user roles | | | | yes |
 | Geocoding endpoints | | | yes | yes |
 
 `401` = missing/invalid/expired token. `403` = valid token, role not allowed.
@@ -52,6 +52,13 @@ Nested lists accept their own filters, e.g. `/villages/{id}/population?verificat
 - `GET /stats/latest-population?governorate_id=&limit=20`: the most recent usable population record of each village,
   largest first. Newest year wins; on the same year `verified` beats `pending`; `disputed` records are ignored and
   villages without a usable record are not listed. `limit` is 1-100.
+
+### Local authorities
+- `GET /local-authorities`: list municipalities / village councils (any authenticated user).
+- `POST /local-authorities` (admin): `{"name_ar": "...", "name_en": "...", "authority_type": "municipality"}`;
+  `authority_type` is `municipality`, `village_council`, `joint_services_council` or `other`.
+- A village references one with the optional `local_authority_id` on `POST|PATCH /villages`
+  (`null` clears it). `GET /villages/{id}` returns it as `local_authority`.
 
 ## 5. Error model
 Every error (business, validation, auth, unknown route, unexpected) has the same shape ([ADR-003](adr/003-error-model.md)):

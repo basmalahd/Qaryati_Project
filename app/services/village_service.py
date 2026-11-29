@@ -4,6 +4,7 @@ from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.models.user import User
 from app.models.village import Village
 from app.repositories.governorate_repository import GovernorateRepository
+from app.repositories.local_authority_repository import LocalAuthorityRepository
 from app.repositories.village_repository import VillageRepository
 from app.schemas.common import build_page
 from app.schemas.village import VillageCreate, VillageUpdate
@@ -12,6 +13,7 @@ from app.services.audit_service import AuditService
 _FIELDS = (
     "slug", "name_ar", "name_en", "name_origin", "historical_overview",
     "latitude", "longitude", "elevation_m", "area_km2", "governorate_id",
+    "local_authority_id",
 )
 
 
@@ -26,6 +28,7 @@ class VillageService:
         self.db = db
         self.villages = VillageRepository(db)
         self.governorates = GovernorateRepository(db)
+        self.authorities = LocalAuthorityRepository(db)
         self.audit = AuditService(db)
 
     # ---- queries -----------------------------------------------------
@@ -45,6 +48,8 @@ class VillageService:
     # ---- commands ----------------------------------------------------
     def create(self, data: VillageCreate, actor: User) -> Village:
         self._require_governorate(data.governorate_id)
+        if data.local_authority_id is not None:
+            self._require_local_authority(data.local_authority_id)
         if self.villages.get_by_slug(data.slug):
             raise ConflictError(
                 "A village with this slug already exists",
@@ -61,6 +66,9 @@ class VillageService:
 
         if "governorate_id" in changes and changes["governorate_id"] != village.governorate_id:
             self._require_governorate(changes["governorate_id"])
+        new_authority = changes.get("local_authority_id")
+        if new_authority is not None and new_authority != village.local_authority_id:
+            self._require_local_authority(new_authority)
         if "slug" in changes and changes["slug"] != village.slug:
             if self.villages.get_by_slug(changes["slug"]):
                 raise ConflictError(
@@ -103,4 +111,11 @@ class VillageService:
             raise UnprocessableError(
                 "Governorate does not exist",
                 [{"field": "governorate_id", "message": "unknown governorate"}],
+            )
+
+    def _require_local_authority(self, authority_id: int) -> None:
+        if not self.authorities.get(authority_id):
+            raise UnprocessableError(
+                "Local authority does not exist",
+                [{"field": "local_authority_id", "message": "unknown local authority"}],
             )
