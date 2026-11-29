@@ -11,8 +11,12 @@ Qaryati is an API-centric backend for structured, source-backed information abou
 
 ## Run
 
+## Run
+
 ```bash
 cp .env.example .env
+# Set JWT_SECRET_KEY in .env (32+ characters). Generate one with:
+docker run --rm python:3.12-slim python -c "import secrets;print(secrets.token_hex(32))"
 docker compose up --build
 ```
 
