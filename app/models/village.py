@@ -1,3 +1,4 @@
+
 from sqlalchemy import CheckConstraint, Float, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +27,7 @@ class Village(TimestampMixin, Base):
     name_en: Mapped[str | None] = mapped_column(String(150))
     name_origin: Mapped[str | None] = mapped_column(Text)
     historical_overview: Mapped[str | None] = mapped_column(Text)
+    location_description: Mapped[str | None] = mapped_column(Text)
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
     elevation_m: Mapped[float | None] = mapped_column(Float)
@@ -40,10 +42,10 @@ class Village(TimestampMixin, Base):
 
     governorate: Mapped["Governorate"] = relationship(back_populates="villages")  # noqa: F821
     local_authority: Mapped[LocalAuthority | None] = relationship()
-    names: Mapped[list["VillageName"]] = relationship(  # noqa: F821
+    names: Mapped[list["VillageName"]] = relationship(
         back_populates="village", cascade="all, delete-orphan"
     )
-    population_records: Mapped[list["PopulationRecord"]] = relationship(  # noqa: F821
+    population_records: Mapped[list["PopulationRecord"]] = relationship(
         back_populates="village",
         cascade="all, delete-orphan",
         order_by="PopulationRecord.reference_year",
