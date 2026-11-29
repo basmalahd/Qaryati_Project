@@ -132,6 +132,7 @@ Strategy and trade-offs: [docs/testing-strategy.md](docs/testing-strategy.md) (A
 
 Developer conventions: [docs/developer-guide.md](docs/developer-guide.md).
 
+
 ## Documentation
 
 | Topic | Where |
@@ -144,4 +145,7 @@ Developer conventions: [docs/developer-guide.md](docs/developer-guide.md).
 | Engineering decisions register | [docs/engineering-decisions.md](docs/engineering-decisions.md) |
 | Architecture Decision Records | [docs/adr/](docs/adr/) |
 | Testing strategy | [docs/testing-strategy.md](docs/testing-strategy.md) |
+| Performance testing and optimization (k6, before/after results) | [docs/performance.md](docs/performance.md) |
+| Security and deployment (configuration, production setup) | [docs/security-and-deployment.md](docs/security-and-deployment.md) |
+| Production-like validation report | [docs/production-validation-report.md](docs/production-validation-report.md) |
 | Developer conventions / workflow | [docs/developer-guide.md](docs/developer-guide.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
