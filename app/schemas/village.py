@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from typing import Annotated
 
@@ -22,6 +23,7 @@ class VillageCreate(BaseModel):
     name_en: Name150 | None = None
     name_origin: str | None = Field(default=None, max_length=5000)
     historical_overview: str | None = Field(default=None, max_length=20000)
+    location_description: str | None = Field(default=None, max_length=10000)
     latitude: Latitude | None = None
     longitude: Longitude | None = None
     elevation_m: Elevation | None = None
@@ -44,6 +46,7 @@ class VillageUpdate(BaseModel):
     name_en: Name150 | None = None
     name_origin: str | None = Field(default=None, max_length=5000)
     historical_overview: str | None = Field(default=None, max_length=20000)
+    location_description: str | None = Field(default=None, max_length=10000)
     latitude: Latitude | None = None
     longitude: Longitude | None = None
     elevation_m: Elevation | None = None
@@ -83,6 +86,7 @@ class VillageDetail(VillageSummary):
     local_authority: LocalAuthorityRead | None = None
     name_origin: str | None
     historical_overview: str | None
+    location_description: str | None
     latitude: float | None
     longitude: float | None
     elevation_m: float | None
