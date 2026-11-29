@@ -2,6 +2,7 @@ from sqlalchemy import CheckConstraint, Float, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
+from app.models.local_authority import LocalAuthority
 from app.models.mixins import TimestampMixin
 
 
@@ -16,6 +17,7 @@ class Village(TimestampMixin, Base):
         Index("ix_villages_name_ar", "name_ar"),
         Index("ix_villages_name_en", "name_en"),
         Index("ix_villages_governorate_id", "governorate_id"),
+        Index("ix_villages_local_authority_id", "local_authority_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -31,8 +33,13 @@ class Village(TimestampMixin, Base):
     governorate_id: Mapped[int] = mapped_column(
         ForeignKey("governorates.id", ondelete="RESTRICT"), nullable=False
     )
+    # Optional: not every village has a known/recorded local authority.
+    local_authority_id: Mapped[int | None] = mapped_column(
+        ForeignKey("local_authorities.id", ondelete="RESTRICT")
+    )
 
     governorate: Mapped["Governorate"] = relationship(back_populates="villages")  # noqa: F821
+    local_authority: Mapped[LocalAuthority | None] = relationship()
     names: Mapped[list["VillageName"]] = relationship(  # noqa: F821
         back_populates="village", cascade="all, delete-orphan"
     )

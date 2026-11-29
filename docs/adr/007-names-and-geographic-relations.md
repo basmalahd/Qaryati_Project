@@ -22,6 +22,23 @@ geographic relationships to neighbouring villages and to cities that are not mod
   because the data is only modelled "when reliable data is available".
 - All writes are audited (`village_name`, `nearby_place`), and every fact may cite a source.
 
+## Local administrative affiliation (municipality / village council)
+The governorate alone does not say which local body administers a village. A village belongs to
+**at most one** local authority, modelled as a separate table `local_authorities`
+(`name_ar` UNIQUE, optional `name_en`, `authority_type` limited by a CHECK constraint to
+`municipality`, `village_council`, `joint_services_council`, `other`) and a nullable
+`villages.local_authority_id` (FK, `ON DELETE RESTRICT`).
+
+- **Separate table, not a text column:** several villages can share one joint services council,
+  and a name typed twice would become two different authorities.
+- **Optional:** many villages have no recorded local body; the API never invents one. `PATCH`
+  with `"local_authority_id": null` clears it.
+- **Admin-only creation** (`POST /local-authorities`), like governorates, because these are
+  shared reference data. Editors only link a village to an existing authority.
+- The authority is not forced to be in the village's governorate: joint councils can cross
+  governorate borders and we have no reliable data to enforce it. This is a known simplification.
+- Linking, changing and clearing the authority is audited like any other village change.
+
 ## Consequences
 + Integrity is enforced by the database, not only by application code.
 + Provenance and audit work the same way as for population records.

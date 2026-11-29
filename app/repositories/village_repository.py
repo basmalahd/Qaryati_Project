@@ -22,7 +22,11 @@ class VillageRepository:
         stmt = (
             select(Village)
             .where(Village.id == village_id)
-            .options(joinedload(Village.governorate), selectinload(Village.names))
+            .options(
+                joinedload(Village.governorate),
+                joinedload(Village.local_authority),
+                selectinload(Village.names),
+            )
             .execution_options(populate_existing=True)
         )
         return self.db.scalars(stmt).unique().one_or_none()

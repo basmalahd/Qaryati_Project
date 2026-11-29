@@ -6,6 +6,7 @@ from pydantic import (
 )
 
 from app.schemas.governorate import GovernorateRead
+from app.schemas.local_authority import LocalAuthorityRead
 
 Name150 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
 Slug = Annotated[str, Field(min_length=1, max_length=150, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
@@ -26,6 +27,7 @@ class VillageCreate(BaseModel):
     elevation_m: Elevation | None = None
     area_km2: Area | None = None
     governorate_id: int = Field(ge=1)
+    local_authority_id: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def coordinates_come_in_pairs(self):
@@ -47,6 +49,7 @@ class VillageUpdate(BaseModel):
     elevation_m: Elevation | None = None
     area_km2: Area | None = None
     governorate_id: int | None = Field(default=None, ge=1)
+    local_authority_id: int | None = Field(default=None, ge=1)  # null clears it
 
     @field_validator("slug", "name_ar", "governorate_id")
     @classmethod
@@ -77,6 +80,7 @@ class VillageSummary(BaseModel):
 
 
 class VillageDetail(VillageSummary):
+    local_authority: LocalAuthorityRead | None = None
     name_origin: str | None
     historical_overview: str | None
     latitude: float | None
