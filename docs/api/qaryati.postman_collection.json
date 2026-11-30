@@ -423,6 +423,32 @@
             }
           },
           "description": "Villages By Governorate"
+        },
+        {
+          "name": "GET /api/v1/stats/latest-population",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/latest-population?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "latest-population"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "description": "Latest non-disputed population record per village, largest villages first (native SQL)"
         }
       ]
     },
