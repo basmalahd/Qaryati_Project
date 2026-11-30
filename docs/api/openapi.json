@@ -3005,6 +3005,78 @@
         ]
       }
     },
+    "/api/v1/stats/latest-population": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Latest Population",
+        "description": "Latest non-disputed population record per village, largest villages first.",
+        "operationId": "latest_population_api_v1_stats_latest_population_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "governorate_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Governorate Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LatestVillagePopulation"
+                  },
+                  "title": "Response Latest Population Api V1 Stats Latest Population Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit-logs": {
       "get": {
         "tags": [
@@ -4306,6 +4378,66 @@
         },
         "type": "object",
         "title": "LandmarkUpdate"
+      },
+      "LatestVillagePopulation": {
+        "properties": {
+          "village_id": {
+            "type": "integer",
+            "title": "Village Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "governorate_id": {
+            "type": "integer",
+            "title": "Governorate Id"
+          },
+          "population": {
+            "type": "integer",
+            "title": "Population"
+          },
+          "reference_year": {
+            "type": "integer",
+            "title": "Reference Year"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "disputed"
+            ],
+            "title": "Verification Status"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "name_ar",
+          "name_en",
+          "governorate_id",
+          "population",
+          "reference_year",
+          "verification_status",
+          "source_id"
+        ],
+        "title": "LatestVillagePopulation"
       },
       "LocationSuggestions": {
         "properties": {
