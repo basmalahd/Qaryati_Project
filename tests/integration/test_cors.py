@@ -13,7 +13,7 @@ def make_client(cors_origins: str) -> TestClient:
     settings = Settings(
         _env_file=None,
         database_url="sqlite://",
-        jwt_secret_key="k9Zp3QvT7xLw2NfB8mRc5YdH1sJgA6eU4oVi0XtE",
+    jwt_secret_key="test-only-" + "x" * 40,
         cors_origins=cors_origins,
     )
     app = FastAPI()
