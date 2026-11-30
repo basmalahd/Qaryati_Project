@@ -305,6 +305,80 @@
         ]
       }
     },
+    "/api/v1/local-authorities": {
+      "get": {
+        "tags": [
+          "local authorities"
+        ],
+        "summary": "List Local Authorities",
+        "operationId": "list_local_authorities_api_v1_local_authorities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocalAuthorityRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Local Authorities Api V1 Local Authorities Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "local authorities"
+        ],
+        "summary": "Create Local Authority",
+        "operationId": "create_local_authority_api_v1_local_authorities_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalAuthorityCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAuthorityRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/villages": {
       "get": {
         "tags": [
@@ -4439,6 +4513,80 @@
         ],
         "title": "LatestVillagePopulation"
       },
+      "LocalAuthorityCreate": {
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "authority_type": {
+            "type": "string",
+            "enum": [
+              "municipality",
+              "village_council",
+              "joint_services_council",
+              "other"
+            ],
+            "title": "Authority Type",
+            "default": "municipality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name_ar"
+        ],
+        "title": "LocalAuthorityCreate"
+      },
+      "LocalAuthorityRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "authority_type": {
+            "type": "string",
+            "title": "Authority Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name_ar",
+          "name_en",
+          "authority_type"
+        ],
+        "title": "LocalAuthorityRead"
+      },
       "LocationSuggestions": {
         "properties": {
           "village_id": {
@@ -5555,6 +5703,18 @@
             "type": "integer",
             "minimum": 1.0,
             "title": "Governorate Id"
+          },
+          "local_authority_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Authority Id"
           }
         },
         "type": "object",
@@ -5592,6 +5752,16 @@
           },
           "governorate": {
             "$ref": "#/components/schemas/GovernorateRead"
+          },
+          "local_authority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalAuthorityRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name_origin": {
             "anyOf": [
@@ -6096,6 +6266,18 @@
               }
             ],
             "title": "Governorate Id"
+          },
+          "local_authority_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Authority Id"
           }
         },
         "type": "object",
