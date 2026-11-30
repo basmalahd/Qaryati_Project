@@ -4,6 +4,7 @@
 
 The password is prompted interactively so it doesn't end up in shell history.
 """
+
 import argparse
 import getpass
 import sys
@@ -34,8 +35,14 @@ def main() -> int:
             user.role = Role.ADMIN.value
             print(f"Existing user {email} promoted to admin")
         else:
-            repo.add(User(email=email, full_name=args.name,
-                          hashed_password=hash_password(password), role=Role.ADMIN.value))
+            repo.add(
+                User(
+                    email=email,
+                    full_name=args.name,
+                    hashed_password=hash_password(password),
+                    role=Role.ADMIN.value,
+                )
+            )
             print(f"Admin {email} created")
         db.commit()
     return 0

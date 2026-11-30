@@ -36,11 +36,15 @@ def create_token(subject: str, token_type: str, expires_delta: timedelta) -> str
         "iat": now,
         "exp": now + expires_delta,
     }
-    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(
+        payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
 
 
 def create_access_token(subject: str) -> str:
-    return create_token(subject, ACCESS, timedelta(minutes=settings.access_token_minutes))
+    return create_token(
+        subject, ACCESS, timedelta(minutes=settings.access_token_minutes)
+    )
 
 
 def create_refresh_token(subject: str) -> str:
@@ -49,7 +53,9 @@ def create_refresh_token(subject: str) -> str:
 
 def decode_token(token: str, expected_type: str) -> dict:
     try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+        payload = jwt.decode(
+            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+        )
     except jwt.ExpiredSignatureError:
         raise UnauthorizedError("Token has expired")
     except jwt.PyJWTError:

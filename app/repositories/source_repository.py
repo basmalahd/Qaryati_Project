@@ -19,7 +19,10 @@ class SourceRepository:
         if q:
             pattern = f"%{escape_like(q.strip())}%"
             conditions.append(
-                or_(Source.title.ilike(pattern, escape="\\"), Source.author.ilike(pattern, escape="\\"))
+                or_(
+                    Source.title.ilike(pattern, escape="\\"),
+                    Source.author.ilike(pattern, escape="\\"),
+                )
             )
         if source_type:
             conditions.append(Source.source_type == source_type)

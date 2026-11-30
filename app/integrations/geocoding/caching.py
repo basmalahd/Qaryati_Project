@@ -14,7 +14,9 @@ class CachingGeocoder:
     - failures are never cached, so recovery is immediate once the provider is back.
     """
 
-    def __init__(self, inner: GeocodingProvider, cache: TTLCache, ttl: int, empty_ttl: int):
+    def __init__(
+        self, inner: GeocodingProvider, cache: TTLCache, ttl: int, empty_ttl: int
+    ):
         self._inner = inner
         self._cache = cache
         self._ttl = ttl

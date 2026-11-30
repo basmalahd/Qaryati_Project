@@ -7,7 +7,9 @@ from app.schemas.source import SourceBrief
 
 RelationType = Literal["borders", "nearby", "nearest_city"]
 Direction = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-PlaceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+PlaceName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)
+]
 
 
 class NearbyCreate(BaseModel):

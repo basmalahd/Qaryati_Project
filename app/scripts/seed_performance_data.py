@@ -15,6 +15,7 @@ Design notes
   year range 1800..2100, verification_status in (pending, verified, disputed).
 - Governorates are inserted only if missing (ON CONFLICT DO NOTHING).
 """
+
 import argparse
 
 from sqlalchemy import text
@@ -148,8 +149,12 @@ def seed(db, villages: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--villages", type=int, default=2000, help="number of villages (default 2000)")
-    parser.add_argument("--clean", action="store_true", help="only remove previously seeded data")
+    parser.add_argument(
+        "--villages", type=int, default=2000, help="number of villages (default 2000)"
+    )
+    parser.add_argument(
+        "--clean", action="store_true", help="only remove previously seeded data"
+    )
     args = parser.parse_args()
 
     with SessionLocal() as db:
@@ -167,7 +172,9 @@ def main() -> int:
             db.execute(text(f"ANALYZE {table}"))
         db.commit()
 
-        v = db.execute(text("SELECT COUNT(*) FROM villages WHERE slug LIKE 'seed-village-%'")).scalar()
+        v = db.execute(
+            text("SELECT COUNT(*) FROM villages WHERE slug LIKE 'seed-village-%'")
+        ).scalar()
         p = db.execute(
             text(
                 "SELECT COUNT(*) FROM population_records pr "

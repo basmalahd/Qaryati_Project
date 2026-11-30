@@ -9,7 +9,9 @@ class AuditService:
     def __init__(self, db: Session):
         self.repo = AuditRepository(db)
 
-    def record(self, actor: User, action: str, entity_type: str, entity_id: int, changes: dict):
+    def record(
+        self, actor: User, action: str, entity_type: str, entity_id: int, changes: dict
+    ):
         """Adds the entry to the *current* transaction; the caller commits."""
         self.repo.add(
             AuditLog(

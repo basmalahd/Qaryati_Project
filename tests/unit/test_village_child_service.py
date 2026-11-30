@@ -26,8 +26,11 @@ class FakeRepo:
 
     def find_duplicate(self, village_id, keys, exclude_id=None):
         for it in self.items.values():
-            if it.village_id == village_id and it.id != exclude_id \
-                    and all(getattr(it, k) == v for k, v in keys.items()):
+            if (
+                it.village_id == village_id
+                and it.id != exclude_id
+                and all(getattr(it, k) == v for k, v in keys.items())
+            ):
                 return it
         return None
 
@@ -47,8 +50,17 @@ def build(service_cls, *seed):
 
 
 def landmark(**kw):
-    values = dict(id=1, village_id=1, name_ar="عين الماء", name_en=None, category="spring",
-                  description=None, latitude=None, longitude=None, source_id=None)
+    values = dict(
+        id=1,
+        village_id=1,
+        name_ar="عين الماء",
+        name_en=None,
+        category="spring",
+        description=None,
+        latitude=None,
+        longitude=None,
+        source_id=None,
+    )
     return Landmark(**{**values, **kw})
 
 
@@ -66,11 +78,14 @@ def test_create_audits_before_a_single_commit_and_skips_timestamps():
     assert "created_at" not in after and "updated_at" not in after
 
 
-@pytest.mark.parametrize("village_id, data, error", [
-    (99, {}, NotFoundError),
-    (1, {"source_id": 2}, UnprocessableError),
-    (1, {"name_ar": "عين الماء"}, ConflictError),  # unique key (village, name_ar)
-])
+@pytest.mark.parametrize(
+    "village_id, data, error",
+    [
+        (99, {}, NotFoundError),
+        (1, {"source_id": 2}, UnprocessableError),
+        (1, {"name_ar": "عين الماء"}, ConflictError),  # unique key (village, name_ar)
+    ],
+)
 def test_rejected_create_writes_nothing(village_id, data, error):
     service, calls = build(LandmarkService, landmark())
     with pytest.raises(error):
@@ -81,16 +96,22 @@ def test_rejected_create_writes_nothing(village_id, data, error):
 def test_coordinates_must_stay_a_pair_after_an_update():
     service, calls = build(LandmarkService, landmark(latitude=32.1, longitude=35.0))
     with pytest.raises(UnprocessableError):
-        service.update(1, 1, LandmarkUpdate(latitude=None), USER)  # would leave only longitude
+        service.update(
+            1, 1, LandmarkUpdate(latitude=None), USER
+        )  # would leave only longitude
     assert calls == []
 
     service.update(1, 1, LandmarkUpdate(latitude=None, longitude=None), USER)
-    assert service.audit.entries[0][3] == {"before": {"latitude": 32.1, "longitude": 35.0},
-                                           "after": {"latitude": None, "longitude": None}}
+    assert service.audit.entries[0][3] == {
+        "before": {"latitude": 32.1, "longitude": 35.0},
+        "after": {"latitude": None, "longitude": None},
+    }
 
 
 def test_renaming_into_an_existing_entry_is_a_conflict():
-    service, _ = build(LandmarkService, landmark(id=1), landmark(id=2, name_ar="المقام"))
+    service, _ = build(
+        LandmarkService, landmark(id=1), landmark(id=2, name_ar="المقام")
+    )
     with pytest.raises(ConflictError):
         service.update(1, 2, LandmarkUpdate(name_ar="عين الماء"), USER)
 
@@ -123,8 +144,15 @@ def test_event_needs_a_year_or_a_period():
 
 
 def test_clearing_the_only_time_information_of_an_event_is_rejected():
-    event = HistoricalEvent(id=1, village_id=1, title="Founded", year=1900, date_note=None,
-                            description=None, source_id=None)
+    event = HistoricalEvent(
+        id=1,
+        village_id=1,
+        title="Founded",
+        year=1900,
+        date_note=None,
+        description=None,
+        source_id=None,
+    )
     service, calls = build(EventService, event)
     with pytest.raises(UnprocessableError):
         service.update(1, 1, EventUpdate(year=None), USER)

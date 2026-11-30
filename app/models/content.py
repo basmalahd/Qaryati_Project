@@ -1,20 +1,51 @@
-from sqlalchemy import CheckConstraint, Float, ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    Float,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.mixins import TimestampMixin
 
 LANDMARK_CATEGORIES = (
-    "heritage_site", "archaeological_site", "traditional_building", "spring",
-    "religious_site", "viewpoint", "other",
+    "heritage_site",
+    "archaeological_site",
+    "traditional_building",
+    "spring",
+    "religious_site",
+    "viewpoint",
+    "other",
 )
 HERITAGE_CATEGORIES = ("craft", "food", "agricultural_practice", "custom", "other")
-ECONOMIC_CATEGORIES = ("crop", "agricultural_product", "livestock", "craft", "industry", "trade", "other")
-FACILITY_TYPES = ("school", "clinic", "library", "community_center", "park", "sports_facility", "other")
+ECONOMIC_CATEGORIES = (
+    "crop",
+    "agricultural_product",
+    "livestock",
+    "craft",
+    "industry",
+    "trade",
+    "other",
+)
+FACILITY_TYPES = (
+    "school",
+    "clinic",
+    "library",
+    "community_center",
+    "park",
+    "sports_facility",
+    "other",
+)
 
 
 def _in(column: str, values: tuple[str, ...], name: str) -> CheckConstraint:
-    return CheckConstraint(f"{column} IN ({','.join(repr(v) for v in values)})", name=name)
+    return CheckConstraint(
+        f"{column} IN ({','.join(repr(v) for v in values)})", name=name
+    )
 
 
 class VillageChildMixin(TimestampMixin):
@@ -24,7 +55,9 @@ class VillageChildMixin(TimestampMixin):
 
     @declared_attr
     def village_id(cls) -> Mapped[int]:
-        return mapped_column(ForeignKey("villages.id", ondelete="CASCADE"), nullable=False)
+        return mapped_column(
+            ForeignKey("villages.id", ondelete="CASCADE"), nullable=False
+        )
 
     @declared_attr
     def source_id(cls) -> Mapped[int | None]:
@@ -40,7 +73,9 @@ class HistoricalEvent(VillageChildMixin, Base):
 
     __tablename__ = "historical_events"
     __table_args__ = (
-        CheckConstraint("year IS NOT NULL OR date_note IS NOT NULL", name="ck_events_when"),
+        CheckConstraint(
+            "year IS NOT NULL OR date_note IS NOT NULL", name="ck_events_when"
+        ),
         Index("ix_events_village_year", "village_id", "year"),
     )
 
@@ -76,7 +111,9 @@ class HeritageItem(VillageChildMixin, Base):
     __tablename__ = "heritage_items"
     __table_args__ = (
         _in("category", HERITAGE_CATEGORIES, "ck_heritage_category"),
-        UniqueConstraint("village_id", "name", "category", name="uq_heritage_village_name_category"),
+        UniqueConstraint(
+            "village_id", "name", "category", name="uq_heritage_village_name_category"
+        ),
         Index("ix_heritage_village_category", "village_id", "category"),
     )
 
@@ -91,7 +128,9 @@ class EconomicItem(VillageChildMixin, Base):
     __tablename__ = "economic_items"
     __table_args__ = (
         _in("category", ECONOMIC_CATEGORIES, "ck_economic_category"),
-        UniqueConstraint("village_id", "name", "category", name="uq_economic_village_name_category"),
+        UniqueConstraint(
+            "village_id", "name", "category", name="uq_economic_village_name_category"
+        ),
         Index("ix_economic_village_category", "village_id", "category"),
     )
 
@@ -106,7 +145,12 @@ class Facility(VillageChildMixin, Base):
     __tablename__ = "facilities"
     __table_args__ = (
         _in("facility_type", FACILITY_TYPES, "ck_facilities_type"),
-        UniqueConstraint("village_id", "name", "facility_type", name="uq_facilities_village_name_type"),
+        UniqueConstraint(
+            "village_id",
+            "name",
+            "facility_type",
+            name="uq_facilities_village_name_type",
+        ),
         Index("ix_facilities_village_type", "village_id", "facility_type"),
     )
 

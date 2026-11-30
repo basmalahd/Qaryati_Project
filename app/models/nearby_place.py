@@ -20,8 +20,13 @@ class NearbyPlace(TimestampMixin, Base):
 
     __tablename__ = "nearby_places"
     __table_args__ = (
-        CheckConstraint(f"relation_type IN ({_REL_SQL})", name="ck_nearby_relation_type"),
-        CheckConstraint(f"direction IS NULL OR direction IN ({_DIR_SQL})", name="ck_nearby_direction"),
+        CheckConstraint(
+            f"relation_type IN ({_REL_SQL})", name="ck_nearby_relation_type"
+        ),
+        CheckConstraint(
+            f"direction IS NULL OR direction IN ({_DIR_SQL})",
+            name="ck_nearby_direction",
+        ),
         CheckConstraint(
             "(related_village_id IS NOT NULL AND place_name IS NULL) OR "
             "(related_village_id IS NULL AND place_name IS NOT NULL)",
@@ -31,16 +36,24 @@ class NearbyPlace(TimestampMixin, Base):
             "related_village_id IS NULL OR related_village_id <> village_id",
             name="ck_nearby_not_self",
         ),
-        CheckConstraint("distance_km IS NULL OR distance_km >= 0", name="ck_nearby_distance"),
+        CheckConstraint(
+            "distance_km IS NULL OR distance_km >= 0", name="ck_nearby_distance"
+        ),
         Index("ix_nearby_village_id", "village_id"),
         Index(
-            "uq_nearby_village_rel", "village_id", "related_village_id", "relation_type",
+            "uq_nearby_village_rel",
+            "village_id",
+            "related_village_id",
+            "relation_type",
             unique=True,
             postgresql_where=text("related_village_id IS NOT NULL"),
             sqlite_where=text("related_village_id IS NOT NULL"),
         ),
         Index(
-            "uq_nearby_place_rel", "village_id", "place_name", "relation_type",
+            "uq_nearby_place_rel",
+            "village_id",
+            "place_name",
+            "relation_type",
             unique=True,
             postgresql_where=text("place_name IS NOT NULL"),
             sqlite_where=text("place_name IS NOT NULL"),
@@ -58,7 +71,9 @@ class NearbyPlace(TimestampMixin, Base):
     relation_type: Mapped[str] = mapped_column(String(20), nullable=False)
     distance_km: Mapped[float | None] = mapped_column(Float)
     direction: Mapped[str | None] = mapped_column(String(2))
-    source_id: Mapped[int | None] = mapped_column(ForeignKey("sources.id", ondelete="SET NULL"))
+    source_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sources.id", ondelete="SET NULL")
+    )
 
     related_village: Mapped["Village | None"] = relationship(  # noqa: F821
         foreign_keys=[related_village_id]

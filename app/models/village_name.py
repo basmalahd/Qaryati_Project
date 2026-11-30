@@ -16,7 +16,9 @@ class VillageName(TimestampMixin, Base):
             "name_type IN ('alternative_spelling','transliteration','former','historical')",
             name="ck_village_names_type",
         ),
-        UniqueConstraint("village_id", "name", "name_type", name="uq_village_names_unique"),
+        UniqueConstraint(
+            "village_id", "name", "name_type", name="uq_village_names_unique"
+        ),
         Index("ix_village_names_village_id", "village_id"),
         Index("ix_village_names_name", "name"),
     )

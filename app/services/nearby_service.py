@@ -10,8 +10,13 @@ from app.schemas.nearby import NearbyCreate
 from app.services.audit_service import AuditService
 
 _FIELDS = (
-    "village_id", "related_village_id", "place_name", "relation_type",
-    "distance_km", "direction", "source_id",
+    "village_id",
+    "related_village_id",
+    "place_name",
+    "relation_type",
+    "distance_km",
+    "direction",
+    "source_id",
 )
 
 
@@ -42,7 +47,12 @@ class NearbyService:
             if data.related_village_id == village_id:
                 raise UnprocessableError(
                     "A village cannot be related to itself",
-                    [{"field": "related_village_id", "message": "must differ from the village"}],
+                    [
+                        {
+                            "field": "related_village_id",
+                            "message": "must differ from the village",
+                        }
+                    ],
                 )
             if not self.villages.get(data.related_village_id):
                 raise UnprocessableError(
@@ -51,17 +61,21 @@ class NearbyService:
                 )
         if data.source_id is not None and not self.sources.get(data.source_id):
             raise UnprocessableError(
-                "Source does not exist", [{"field": "source_id", "message": "unknown source"}]
+                "Source does not exist",
+                [{"field": "source_id", "message": "unknown source"}],
             )
         if self.nearby.find_duplicate(
             village_id, data.related_village_id, data.place_name, data.relation_type
         ):
             raise ConflictError(
-                "This relation already exists", [{"field": "relation_type", "message": "duplicate"}]
+                "This relation already exists",
+                [{"field": "relation_type", "message": "duplicate"}],
             )
 
         item = self.nearby.add(NearbyPlace(village_id=village_id, **data.model_dump()))
-        self.audit.record(actor, "create", "nearby_place", item.id, {"after": _snapshot(item)})
+        self.audit.record(
+            actor, "create", "nearby_place", item.id, {"after": _snapshot(item)}
+        )
         self.db.commit()
         return self.nearby.get(village_id, item.id)
 
@@ -72,7 +86,9 @@ class NearbyService:
             raise NotFoundError("Relation not found")
         snapshot = _snapshot(item)
         self.nearby.delete(item)
-        self.audit.record(actor, "delete", "nearby_place", relation_id, {"before": snapshot})
+        self.audit.record(
+            actor, "delete", "nearby_place", relation_id, {"before": snapshot}
+        )
         self.db.commit()
 
     def _require_village(self, village_id: int) -> None:

@@ -6,7 +6,10 @@ from app.core.cors import configure_cors
 from app.core.errors import register_exception_handlers
 from app.core.middleware import add_request_id_middleware
 from app.core.rate_limit import add_rate_limit_middleware
-from app.core.structured_logging import add_access_log_middleware, configure_json_logging
+from app.core.structured_logging import (
+    add_access_log_middleware,
+    configure_json_logging,
+)
 
 configure_json_logging()
 

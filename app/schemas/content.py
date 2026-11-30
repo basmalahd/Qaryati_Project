@@ -2,22 +2,48 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import (
-    BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
 )
 
 from app.schemas.source import SourceBrief
 
 LandmarkCategory = Literal[
-    "heritage_site", "archaeological_site", "traditional_building", "spring",
-    "religious_site", "viewpoint", "other",
+    "heritage_site",
+    "archaeological_site",
+    "traditional_building",
+    "spring",
+    "religious_site",
+    "viewpoint",
+    "other",
 ]
 HeritageCategory = Literal["craft", "food", "agricultural_practice", "custom", "other"]
-EconomicCategory = Literal["crop", "agricultural_product", "livestock", "craft", "industry", "trade", "other"]
-FacilityType = Literal["school", "clinic", "library", "community_center", "park", "sports_facility", "other"]
+EconomicCategory = Literal[
+    "crop", "agricultural_product", "livestock", "craft", "industry", "trade", "other"
+]
+FacilityType = Literal[
+    "school",
+    "clinic",
+    "library",
+    "community_center",
+    "park",
+    "sports_facility",
+    "other",
+]
 
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Name150 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
-DateNote = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Title = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
+Name150 = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)
+]
+DateNote = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
 Description = Annotated[str, Field(max_length=5000)]
 EventYear = Annotated[int, Field(ge=-3000, le=2100)]
 Latitude = Annotated[float, Field(ge=-90, le=90)]

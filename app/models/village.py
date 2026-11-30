@@ -13,7 +13,9 @@ class Village(TimestampMixin, Base):
             "elevation_m IS NULL OR (elevation_m >= -500 AND elevation_m <= 3000)",
             name="ck_villages_elevation_range",
         ),
-        CheckConstraint("area_km2 IS NULL OR area_km2 > 0", name="ck_villages_area_positive"),
+        CheckConstraint(
+            "area_km2 IS NULL OR area_km2 > 0", name="ck_villages_area_positive"
+        ),
         Index("ix_villages_name_ar", "name_ar"),
         Index("ix_villages_name_en", "name_en"),
         Index("ix_villages_governorate_id", "governorate_id"),

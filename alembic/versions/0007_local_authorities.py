@@ -4,6 +4,7 @@ Revision ID: 0007
 Revises: 0006
 Create Date: 2026-11-29
 """
+
 from alembic import op
 import sqlalchemy as sa
 
@@ -34,7 +35,9 @@ def upgrade() -> None:
             sa.ForeignKey("local_authorities.id", ondelete="RESTRICT"),
         ),
     )
-    op.create_index("ix_villages_local_authority_id", "villages", ["local_authority_id"])
+    op.create_index(
+        "ix_villages_local_authority_id", "villages", ["local_authority_id"]
+    )
 
 
 def downgrade() -> None:

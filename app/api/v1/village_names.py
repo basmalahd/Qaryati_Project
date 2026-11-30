@@ -4,7 +4,11 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import Role, User
-from app.schemas.village_name import VillageNameCreate, VillageNameItem, VillageNameUpdate
+from app.schemas.village_name import (
+    VillageNameCreate,
+    VillageNameItem,
+    VillageNameUpdate,
+)
 from app.services.village_name_service import VillageNameService
 
 router = APIRouter(prefix="/villages/{village_id}/names", tags=["village names"])
@@ -12,7 +16,9 @@ router = APIRouter(prefix="/villages/{village_id}/names", tags=["village names"]
 
 @router.get("", response_model=list[VillageNameItem])
 def list_names(
-    village_id: int = Path(ge=1), db: Session = Depends(get_db), _user: User = Depends(get_current_user)
+    village_id: int = Path(ge=1),
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
 ):
     return VillageNameService(db).list(village_id)
 

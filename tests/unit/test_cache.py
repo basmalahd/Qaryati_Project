@@ -39,4 +39,6 @@ def test_oldest_entry_is_evicted_when_full():
 
 def test_haversine():
     assert haversine_km(32.0, 35.0, 32.0, 35.0) == 0
-    assert abs(haversine_km(32.0, 35.0, 33.0, 35.0) - 111.2) < 0.5  # 1 degree of latitude
+    assert (
+        abs(haversine_km(32.0, 35.0, 33.0, 35.0) - 111.2) < 0.5
+    )  # 1 degree of latitude

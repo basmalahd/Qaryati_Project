@@ -12,10 +12,14 @@ class LocalAuthorityRepository:
         return self.db.get(LocalAuthority, authority_id)
 
     def get_by_name_ar(self, name_ar: str) -> LocalAuthority | None:
-        return self.db.scalar(select(LocalAuthority).where(LocalAuthority.name_ar == name_ar))
+        return self.db.scalar(
+            select(LocalAuthority).where(LocalAuthority.name_ar == name_ar)
+        )
 
     def list_all(self) -> list[LocalAuthority]:
-        return list(self.db.scalars(select(LocalAuthority).order_by(LocalAuthority.name_ar)))
+        return list(
+            self.db.scalars(select(LocalAuthority).order_by(LocalAuthority.name_ar))
+        )
 
     def add(self, authority: LocalAuthority) -> LocalAuthority:
         self.db.add(authority)

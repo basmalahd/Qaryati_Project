@@ -48,7 +48,9 @@ class AuthService:
         return TokenResponse(
             access_token=security.create_access_token(str(user.id)),
             refresh_token=security.create_refresh_token(str(user.id)),
-            expires_in=int(timedelta(minutes=settings.access_token_minutes).total_seconds()),
+            expires_in=int(
+                timedelta(minutes=settings.access_token_minutes).total_seconds()
+            ),
         )
 
     def login(self, email: str, password: str) -> TokenResponse:
@@ -68,7 +70,10 @@ class AuthService:
         before = {"role": user.role}
         user.role = role.value
         self.audit.record(
-            actor, "update", "user", user.id,
+            actor,
+            "update",
+            "user",
+            user.id,
             {"before": before, "after": {"role": user.role}},
         )
         self.db.commit()

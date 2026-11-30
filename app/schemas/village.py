@@ -2,14 +2,23 @@ from datetime import datetime
 from typing import Annotated
 
 from pydantic import (
-    BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
 )
 
 from app.schemas.governorate import GovernorateRead
 from app.schemas.local_authority import LocalAuthorityRead
 
-Name150 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
-Slug = Annotated[str, Field(min_length=1, max_length=150, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+Name150 = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)
+]
+Slug = Annotated[
+    str, Field(min_length=1, max_length=150, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+]
 Latitude = Annotated[float, Field(ge=-90, le=90)]
 Longitude = Annotated[float, Field(ge=-180, le=180)]
 Elevation = Annotated[float, Field(ge=-500, le=3000)]  # metres (Dead Sea is about -430)

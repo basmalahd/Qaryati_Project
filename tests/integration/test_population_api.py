@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 
 import pytest
@@ -9,8 +8,7 @@ from tests.helpers import API, make_gov, make_village
 @pytest.fixture()
 def ctx(client, auth_headers):
     admin, editor, verifier, viewer = (
-        auth_headers(role)
-        for role in ("admin", "editor", "verifier", "viewer")
+        auth_headers(role) for role in ("admin", "editor", "verifier", "viewer")
     )
 
     village = make_village(
@@ -45,12 +43,12 @@ def ctx(client, auth_headers):
 
 
 def add(
-        client,
-        ctx,
-        population=1000,
-        year=1997,
-        source=None,
-        headers=None,
+    client,
+    ctx,
+    population=1000,
+    year=1997,
+    source=None,
+    headers=None,
 ):
     return client.post(
         ctx.url,
@@ -82,10 +80,7 @@ def test_validation_rules(client, ctx):
 
     future = add(client, ctx, year=2099)
     assert future.status_code == 422
-    assert (
-            future.json()["details"][0]["field"]
-            == "reference_year"
-    )
+    assert future.json()["details"][0]["field"] == "reference_year"
 
     unknown_source = add(client, ctx, source=9999)
     assert unknown_source.status_code == 422
@@ -133,13 +128,12 @@ def test_conflicting_sources_are_kept_and_flagged(client, ctx):
     ).json()
 
     assert [
-               (record["reference_year"], record["has_conflict"])
-               for record in history
-           ] == [
-               (1997, False),
-               (2007, True),
-               (2007, True),
-           ]
+        (record["reference_year"], record["has_conflict"]) for record in history
+    ] == [
+        (1997, False),
+        (2007, True),
+        (2007, True),
+    ]
 
     # Agreement between sources is not a conflict.
     agreement = add(client, ctx, 3000, 1997, ctx.s2)
@@ -151,17 +145,12 @@ def test_history_filters_and_ordering(client, ctx):
     add(client, ctx, 2000, 1997)
     add(client, ctx, 2500, 2017)
 
-
     def years(query):
         response = client.get(
             f"{ctx.url}{query}",
             headers=ctx.viewer,
         )
-        return [
-            record["reference_year"]
-            for record in response.json()
-        ]
-
+        return [record["reference_year"] for record in response.json()]
 
     assert years("") == [1997, 2007, 2017]
     assert years("?from_year=2000&to_year=2010") == [2007]
@@ -184,23 +173,32 @@ def test_verification_workflow_and_locking(client, ctx):
     record_id = add(client, ctx).json()["id"]
     status_url = f"{ctx.url}/{record_id}/status"
 
-    assert client.patch(
-        status_url,
-        json={"status": "verified"},
-        headers=ctx.editor,
-    ).status_code == 403
+    assert (
+        client.patch(
+            status_url,
+            json={"status": "verified"},
+            headers=ctx.editor,
+        ).status_code
+        == 403
+    )
 
-    assert client.patch(
-        status_url,
-        json={"status": "verified"},
-        headers=ctx.viewer,
-    ).status_code == 403
+    assert (
+        client.patch(
+            status_url,
+            json={"status": "verified"},
+            headers=ctx.viewer,
+        ).status_code
+        == 403
+    )
 
-    assert client.patch(
-        status_url,
-        json={"status": "approved"},
-        headers=ctx.verifier,
-    ).status_code == 422
+    assert (
+        client.patch(
+            status_url,
+            json={"status": "approved"},
+            headers=ctx.verifier,
+        ).status_code
+        == 422
+    )
 
     verified = client.patch(
         status_url,
@@ -252,23 +250,32 @@ def test_update_rules(client, ctx):
     )
     assert moved.status_code == 409
 
-    assert client.patch(
-        f"{ctx.url}/{record_id}",
-        json={"source_id": 9999},
-        headers=ctx.editor,
-    ).status_code == 422
+    assert (
+        client.patch(
+            f"{ctx.url}/{record_id}",
+            json={"source_id": 9999},
+            headers=ctx.editor,
+        ).status_code
+        == 422
+    )
 
-    assert client.patch(
-        f"{ctx.url}/{record_id}",
-        json={"population": None},
-        headers=ctx.editor,
-    ).status_code == 422
+    assert (
+        client.patch(
+            f"{ctx.url}/{record_id}",
+            json={"population": None},
+            headers=ctx.editor,
+        ).status_code
+        == 422
+    )
 
-    assert client.patch(
-        f"{ctx.url}/9999",
-        json={"population": 1},
-        headers=ctx.editor,
-    ).status_code == 404
+    assert (
+        client.patch(
+            f"{ctx.url}/9999",
+            json={"population": 1},
+            headers=ctx.editor,
+        ).status_code
+        == 404
+    )
 
     other_village = make_village(
         client,
@@ -296,31 +303,36 @@ def test_delete_is_admin_only_and_audited(client, ctx):
         headers=ctx.verifier,
     )
 
-    assert client.delete(
-        f"{ctx.url}/{record_id}",
-        headers=ctx.editor,
-    ).status_code == 403
+    assert (
+        client.delete(
+            f"{ctx.url}/{record_id}",
+            headers=ctx.editor,
+        ).status_code
+        == 403
+    )
 
-    assert client.delete(
-        f"{ctx.url}/{record_id}",
-        headers=ctx.admin,
-    ).status_code == 204
+    assert (
+        client.delete(
+            f"{ctx.url}/{record_id}",
+            headers=ctx.admin,
+        ).status_code
+        == 204
+    )
 
-    assert client.get(
-        ctx.url,
-        headers=ctx.viewer,
-    ).json() == []
+    assert (
+        client.get(
+            ctx.url,
+            headers=ctx.viewer,
+        ).json()
+        == []
+    )
 
     logs = client.get(
-        f"{API}/audit-logs"
-        f"?entity_type=population_record&entity_id={record_id}",
+        f"{API}/audit-logs?entity_type=population_record&entity_id={record_id}",
         headers=ctx.admin,
     ).json()
 
-    assert [
-        entry["action"]
-        for entry in logs["items"]
-    ] == [
+    assert [entry["action"] for entry in logs["items"]] == [
         "delete",
         "update",
         "create",
@@ -335,10 +347,7 @@ def test_delete_is_admin_only_and_audited(client, ctx):
         },
     }
 
-    assert (
-        logs["items"][0]["changes"]["before"]["population"]
-        == 1000
-    )
+    assert logs["items"][0]["changes"]["before"]["population"] == 1000
 
 
 # ---- native SQL: latest population per village ---------------------------------------
@@ -390,10 +399,7 @@ def test_latest_population_picks_newest_year_per_village(client, ctx):
     ).json()
 
     # Biggest first, exactly one row per village, newest year wins.
-    assert [
-        (r["village_id"], r["population"], r["reference_year"])
-        for r in rows
-    ] == [
+    assert [(r["village_id"], r["population"], r["reference_year"]) for r in rows] == [
         (other["id"], 3000, 2007),
         (ctx.vid, 1500, 2017),
     ]
@@ -507,11 +513,17 @@ def test_latest_population_filters_limits_and_skips_villages_without_data(
     assert len(limited) == 1
     assert limited[0]["population"] == 1000
 
-    assert client.get(
-        f"{API}/stats/latest-population?limit=0",
-        headers=ctx.viewer,
-    ).status_code == 422
+    assert (
+        client.get(
+            f"{API}/stats/latest-population?limit=0",
+            headers=ctx.viewer,
+        ).status_code
+        == 422
+    )
 
-    assert client.get(
-        f"{API}/stats/latest-population",
-    ).status_code == 401
+    assert (
+        client.get(
+            f"{API}/stats/latest-population",
+        ).status_code
+        == 401
+    )

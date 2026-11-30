@@ -33,7 +33,9 @@ class SourceService:
 
     def create(self, data: SourceCreate, actor: User) -> Source:
         source = self.sources.add(Source(**data.model_dump()))
-        self.audit.record(actor, "create", "source", source.id, {"after": _snapshot(source)})
+        self.audit.record(
+            actor, "create", "source", source.id, {"after": _snapshot(source)}
+        )
         self.db.commit()
         self.db.refresh(source)
         return source
@@ -48,7 +50,9 @@ class SourceService:
                 setattr(source, field, new_value)
         if not after:
             return source
-        self.audit.record(actor, "update", "source", source.id, {"before": before, "after": after})
+        self.audit.record(
+            actor, "update", "source", source.id, {"before": before, "after": after}
+        )
         self.db.commit()
         self.db.refresh(source)
         return source

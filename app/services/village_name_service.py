@@ -35,7 +35,9 @@ class VillageNameService:
         self._require_village(village_id)
         return self.names.list_for_village(village_id)
 
-    def create(self, village_id: int, data: VillageNameCreate, actor: User) -> VillageName:
+    def create(
+        self, village_id: int, data: VillageNameCreate, actor: User
+    ) -> VillageName:
         village = self._require_village(village_id)
         self._reject_current_name(village, data.name)
         if data.source_id is not None:
@@ -43,18 +45,25 @@ class VillageNameService:
         self._reject_duplicate(village_id, data.name, data.name_type)
 
         item = self.names.add(VillageName(village_id=village_id, **data.model_dump()))
-        self.audit.record(actor, "create", "village_name", item.id, {"after": _snapshot(item)})
+        self.audit.record(
+            actor, "create", "village_name", item.id, {"after": _snapshot(item)}
+        )
         self.db.commit()
         return self.names.get(village_id, item.id)
 
-    def update(self, village_id: int, name_id: int, data: VillageNameUpdate, actor: User) -> VillageName:
+    def update(
+        self, village_id: int, name_id: int, data: VillageNameUpdate, actor: User
+    ) -> VillageName:
         village = self._require_village(village_id)
         item = self._get(village_id, name_id)
         changes = data.model_dump(exclude_unset=True)
 
         if "name" in changes:
             self._reject_current_name(village, changes["name"])
-        if changes.get("source_id") is not None and changes["source_id"] != item.source_id:
+        if (
+            changes.get("source_id") is not None
+            and changes["source_id"] != item.source_id
+        ):
             self._require_source(changes["source_id"])
         new_name = changes.get("name", item.name)
         new_type = changes.get("name_type", item.name_type)
@@ -70,7 +79,9 @@ class VillageNameService:
         if not after:
             return item
 
-        self.audit.record(actor, "update", "village_name", item.id, {"before": before, "after": after})
+        self.audit.record(
+            actor, "update", "village_name", item.id, {"before": before, "after": after}
+        )
         self.db.commit()
         return self.names.get(village_id, name_id)
 
@@ -79,7 +90,9 @@ class VillageNameService:
         item = self._get(village_id, name_id)
         snapshot = _snapshot(item)
         self.names.delete(item)
-        self.audit.record(actor, "delete", "village_name", name_id, {"before": snapshot})
+        self.audit.record(
+            actor, "delete", "village_name", name_id, {"before": snapshot}
+        )
         self.db.commit()
 
     # ---- helpers -----------------------------------------------------
@@ -98,12 +111,16 @@ class VillageNameService:
     def _require_source(self, source_id: int) -> None:
         if not self.sources.get(source_id):
             raise UnprocessableError(
-                "Source does not exist", [{"field": "source_id", "message": "unknown source"}]
+                "Source does not exist",
+                [{"field": "source_id", "message": "unknown source"}],
             )
 
     @staticmethod
     def _reject_current_name(village: Village, name: str) -> None:
-        current = {(village.name_ar or "").casefold(), (village.name_en or "").casefold()}
+        current = {
+            (village.name_ar or "").casefold(),
+            (village.name_en or "").casefold(),
+        }
         if name.strip().casefold() in current:
             raise UnprocessableError(
                 "This is already the village's current name",

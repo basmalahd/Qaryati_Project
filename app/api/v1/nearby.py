@@ -12,7 +12,9 @@ router = APIRouter(prefix="/villages/{village_id}/nearby", tags=["nearby places"
 
 @router.get("", response_model=list[NearbyRead])
 def list_nearby(
-    village_id: int = Path(ge=1), db: Session = Depends(get_db), _user: User = Depends(get_current_user)
+    village_id: int = Path(ge=1),
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
 ):
     return NearbyService(db).list(village_id)
 

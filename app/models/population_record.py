@@ -1,4 +1,11 @@
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -24,7 +31,10 @@ class PopulationRecord(TimestampMixin, Base):
             name="ck_population_status",
         ),
         UniqueConstraint(
-            "village_id", "reference_year", "source_id", name="uq_population_village_year_source"
+            "village_id",
+            "reference_year",
+            "source_id",
+            name="uq_population_village_year_source",
         ),
         Index("ix_population_village_year", "village_id", "reference_year"),
     )

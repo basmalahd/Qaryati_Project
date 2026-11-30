@@ -31,15 +31,26 @@ def make_service():
     return service, calls
 
 
-def seed(service, email="ali@example.com", password="Password123", active=True, role="viewer"):
-    user = User(email=email, full_name="Ali", hashed_password=security.hash_password(password),
-                role=role, is_active=active)
+def seed(
+    service, email="ali@example.com", password="Password123", active=True, role="viewer"
+):
+    user = User(
+        email=email,
+        full_name="Ali",
+        hashed_password=security.hash_password(password),
+        role=role,
+        is_active=active,
+    )
     return service.users.add(user)
 
 
 def test_register_lowercases_email_hashes_password_and_creates_a_viewer():
     service, calls = make_service()
-    user = service.register(RegisterRequest(email="Ali@Example.com", password="Password123", full_name=" Ali "))
+    user = service.register(
+        RegisterRequest(
+            email="Ali@Example.com", password="Password123", full_name=" Ali "
+        )
+    )
 
     assert user.email == "ali@example.com" and user.full_name == "Ali"
     assert user.role == Role.VIEWER.value
@@ -52,15 +63,22 @@ def test_register_rejects_a_duplicate_email_without_committing():
     service, calls = make_service()
     seed(service)
     with pytest.raises(ConflictError):
-        service.register(RegisterRequest(email="ALI@example.com", password="Password123", full_name="Ali"))
+        service.register(
+            RegisterRequest(
+                email="ALI@example.com", password="Password123", full_name="Ali"
+            )
+        )
     assert calls == []
 
 
-@pytest.mark.parametrize("email, password, active", [
-    ("nobody@example.com", "Password123", True),  # unknown email
-    ("ali@example.com", "WrongPassword1", True),  # wrong password
-    ("ali@example.com", "Password123", False),    # deactivated account
-])
+@pytest.mark.parametrize(
+    "email, password, active",
+    [
+        ("nobody@example.com", "Password123", True),  # unknown email
+        ("ali@example.com", "WrongPassword1", True),  # wrong password
+        ("ali@example.com", "Password123", False),  # deactivated account
+    ],
+)
 def test_login_failures_share_one_message(email, password, active):
     service, _ = make_service()
     seed(service, active=active)
@@ -73,8 +91,12 @@ def test_login_issues_working_tokens():
     service, _ = make_service()
     user = seed(service)
     tokens = service.login("ALI@example.com", "Password123")
-    assert security.decode_token(tokens.access_token, security.ACCESS)["sub"] == str(user.id)
-    assert security.decode_token(tokens.refresh_token, security.REFRESH)["sub"] == str(user.id)
+    assert security.decode_token(tokens.access_token, security.ACCESS)["sub"] == str(
+        user.id
+    )
+    assert security.decode_token(tokens.refresh_token, security.REFRESH)["sub"] == str(
+        user.id
+    )
 
 
 def test_refresh_rejects_deactivated_users_and_wrong_token_types():

@@ -1,5 +1,11 @@
 from app.core.errors import UnprocessableError
-from app.models.content import EconomicItem, Facility, HeritageItem, HistoricalEvent, Landmark
+from app.models.content import (
+    EconomicItem,
+    Facility,
+    HeritageItem,
+    HistoricalEvent,
+    Landmark,
+)
 from app.services.village_child_service import VillageChildService
 
 
@@ -14,13 +20,15 @@ class EventService(VillageChildService):
     def validate_state(self, state: dict) -> None:
         if state.get("year") is None and not state.get("date_note"):
             raise UnprocessableError(
-                "Provide a year or a date_note", [{"field": "year", "message": "year or date_note required"}]
+                "Provide a year or a date_note",
+                [{"field": "year", "message": "year or date_note required"}],
             )
 
     def list(self, village_id: int, from_year: int | None, to_year: int | None):
         if from_year is not None and to_year is not None and from_year > to_year:
             raise UnprocessableError(
-                "from_year must not be after to_year", [{"field": "from_year", "message": "must be <= to_year"}]
+                "from_year must not be after to_year",
+                [{"field": "from_year", "message": "must be <= to_year"}],
             )
         extra = []
         if from_year is not None:
@@ -43,7 +51,12 @@ class LandmarkService(VillageChildService):
         if (state.get("latitude") is None) != (state.get("longitude") is None):
             raise UnprocessableError(
                 "latitude and longitude must be provided together",
-                [{"field": "latitude", "message": "must be set together with longitude"}],
+                [
+                    {
+                        "field": "latitude",
+                        "message": "must be set together with longitude",
+                    }
+                ],
             )
 
     def list(self, village_id: int, category: str | None):

@@ -9,7 +9,9 @@ class NearbyRepository:
         self.db = db
 
     def _with_relations(self, stmt):
-        return stmt.options(joinedload(NearbyPlace.related_village), joinedload(NearbyPlace.source))
+        return stmt.options(
+            joinedload(NearbyPlace.related_village), joinedload(NearbyPlace.source)
+        )
 
     def list_for_village(self, village_id: int) -> list[NearbyPlace]:
         stmt = self._with_relations(
@@ -28,10 +30,15 @@ class NearbyRepository:
         return self.db.scalars(stmt).unique().one_or_none()
 
     def find_duplicate(
-        self, village_id: int, related_village_id: int | None, place_name: str | None, relation_type: str
+        self,
+        village_id: int,
+        related_village_id: int | None,
+        place_name: str | None,
+        relation_type: str,
     ) -> NearbyPlace | None:
         stmt = select(NearbyPlace).where(
-            NearbyPlace.village_id == village_id, NearbyPlace.relation_type == relation_type
+            NearbyPlace.village_id == village_id,
+            NearbyPlace.relation_type == relation_type,
         )
         if related_village_id is not None:
             stmt = stmt.where(NearbyPlace.related_village_id == related_village_id)

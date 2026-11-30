@@ -16,7 +16,9 @@ class AppError(Exception):
     status_code = 500
     code = "INTERNAL_ERROR"
 
-    def __init__(self, message: str, details: list | None = None, code: str | None = None):
+    def __init__(
+        self, message: str, details: list | None = None, code: str | None = None
+    ):
         super().__init__(message)
         self.message = message
         self.details = details or []
@@ -65,7 +67,9 @@ class ForbiddenError(AppError):
     code = "FORBIDDEN"
 
 
-def _body(request: Request, status: int, code: str, message: str, details: list | None) -> dict:
+def _body(
+    request: Request, status: int, code: str, message: str, details: list | None
+) -> dict:
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": status,
@@ -76,9 +80,13 @@ def _body(request: Request, status: int, code: str, message: str, details: list 
     }
 
 
-def _response(request, status, code, message, details=None, headers=None) -> JSONResponse:
+def _response(
+    request, status, code, message, details=None, headers=None
+) -> JSONResponse:
     return JSONResponse(
-        status_code=status, content=_body(request, status, code, message, details), headers=headers
+        status_code=status,
+        content=_body(request, status, code, message, details),
+        headers=headers,
     )
 
 
@@ -86,19 +94,28 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error_handler(request: Request, exc: AppError):
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
-        return _response(request, exc.status_code, exc.code, exc.message, exc.details, headers)
+        return _response(
+            request, exc.status_code, exc.code, exc.message, exc.details, headers
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError):
         details = [
-            {"field": ".".join(str(p) for p in e["loc"][1:]) or "body", "message": e["msg"]}
+            {
+                "field": ".".join(str(p) for p in e["loc"][1:]) or "body",
+                "message": e["msg"],
+            }
             for e in exc.errors()
         ]
-        return _response(request, 422, "VALIDATION_ERROR", "Request validation failed", details)
+        return _response(
+            request, 422, "VALIDATION_ERROR", "Request validation failed", details
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_handler(request: Request, exc: StarletteHTTPException):
-        code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+        code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(
+            exc.status_code, "HTTP_ERROR"
+        )
         return _response(request, exc.status_code, code, str(exc.detail))
 
     @app.exception_handler(Exception)

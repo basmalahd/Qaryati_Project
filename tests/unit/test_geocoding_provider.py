@@ -4,7 +4,10 @@ import pytest
 from app.core.cache import TTLCache
 from app.core.config import settings
 from app.integrations.geocoding import (
-    GeocodingBadResponseError, GeocodingUnavailableError, GeoLocation, build_geocoder,
+    GeocodingBadResponseError,
+    GeocodingUnavailableError,
+    GeoLocation,
+    build_geocoder,
 )
 from app.integrations.geocoding.caching import CachingGeocoder
 from app.integrations.geocoding.nominatim import NominatimGeocoder
@@ -33,7 +36,9 @@ class FakeClock:
 
 def make_provider(handler, clock=None, **kw):
     clock = clock or FakeClock()
-    client = httpx.Client(base_url="https://geo.test", transport=httpx.MockTransport(handler))
+    client = httpx.Client(
+        base_url="https://geo.test", transport=httpx.MockTransport(handler)
+    )
     kw.setdefault("min_interval", 0)
     return NominatimGeocoder(client, sleep=clock.sleep, clock=clock, **kw), clock
 
@@ -49,8 +54,12 @@ def test_success_sends_expected_request_and_skips_bad_items():
     results = provider.search("Jinsafut, Qalqilya", limit=3, country_code="ps")
 
     assert results == [GeoLocation(32.19, 35.03, "Jinsafut, Qalqilya")]
-    assert seen["params"] == {"q": "Jinsafut, Qalqilya", "format": "jsonv2", "limit": "3",
-                              "countrycodes": "ps"}
+    assert seen["params"] == {
+        "q": "Jinsafut, Qalqilya",
+        "format": "jsonv2",
+        "limit": "3",
+        "countrycodes": "ps",
+    }
 
 
 def test_retries_server_errors_then_succeeds():
@@ -58,7 +67,11 @@ def test_retries_server_errors_then_succeeds():
 
     def handler(request):
         calls.append(1)
-        return httpx.Response(503) if len(calls) == 1 else httpx.Response(200, json=OK_BODY)
+        return (
+            httpx.Response(503)
+            if len(calls) == 1
+            else httpx.Response(200, json=OK_BODY)
+        )
 
     provider, clock = make_provider(handler)
     assert len(provider.search("x")) == 1
@@ -120,10 +133,13 @@ def test_client_errors_are_not_retried():
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("response", [
-    httpx.Response(200, content=b"<html>not json</html>"),
-    httpx.Response(200, json={"error": "something"}),
-])
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(200, content=b"<html>not json</html>"),
+        httpx.Response(200, json={"error": "something"}),
+    ],
+)
 def test_unusable_payloads_are_bad_responses(response):
     provider, _ = make_provider(lambda request: response)
     with pytest.raises(GeocodingBadResponseError):
@@ -131,17 +147,23 @@ def test_unusable_payloads_are_bad_responses(response):
 
 
 def test_calls_are_spaced_by_min_interval():
-    provider, clock = make_provider(lambda r: httpx.Response(200, json=[]), min_interval=1.0)
+    provider, clock = make_provider(
+        lambda r: httpx.Response(200, json=[]), min_interval=1.0
+    )
     provider.search("a")
     assert clock.sleeps == []  # first call goes straight through
     provider.search("b")
-    assert clock.sleeps == [1.0]  # second call had to wait for the provider's 1 req/s limit
+    assert clock.sleeps == [
+        1.0
+    ]  # second call had to wait for the provider's 1 req/s limit
 
 
 class CountingProvider:
     def __init__(self, results=None, fail_first=False):
         self.calls = 0
-        self.results = results if results is not None else [GeoLocation(1.0, 2.0, "place")]
+        self.results = (
+            results if results is not None else [GeoLocation(1.0, 2.0, "place")]
+        )
         self.fail_first = fail_first
 
     def search(self, query, *, limit=5, country_code=None):
@@ -161,7 +183,9 @@ def test_cache_normalizes_queries_and_avoids_second_call():
     first = geocoder.search("Jinsafut,  Qalqilya", country_code="ps")
     second = geocoder.search("  jinsafut, QALQILYA", country_code="ps")
     assert first == second and inner.calls == 1
-    geocoder.search("jinsafut, qalqilya", country_code="ps", limit=1)  # different limit = new key
+    geocoder.search(
+        "jinsafut, qalqilya", country_code="ps", limit=1
+    )  # different limit = new key
     assert inner.calls == 2
 
 
@@ -176,7 +200,9 @@ def test_empty_results_are_cached_but_failures_are_not():
     geocoder = make_cache(flaky)
     with pytest.raises(GeocodingUnavailableError):
         geocoder.search("x")
-    assert len(geocoder.search("x")) == 1  # recovered immediately: the failure wasn't cached
+    assert (
+        len(geocoder.search("x")) == 1
+    )  # recovered immediately: the failure wasn't cached
     assert flaky.calls == 2
 
 

@@ -43,7 +43,9 @@ def preflight(client, origin, method="GET", headers="Authorization"):
 
 
 def test_preflight_from_allowed_origin_is_accepted(cors_client):
-    r = preflight(cors_client, ALLOWED, method="PATCH", headers="Authorization, Content-Type")
+    r = preflight(
+        cors_client, ALLOWED, method="PATCH", headers="Authorization, Content-Type"
+    )
     assert r.status_code == 200
     assert r.headers["access-control-allow-origin"] == ALLOWED
     assert "PATCH" in r.headers["access-control-allow-methods"]
@@ -97,10 +99,14 @@ def test_credentials_are_not_allowed(cors_client):
 def test_empty_origin_list_allows_no_cross_origin_access():
     client = make_client("")
     assert preflight(client, ALLOWED).status_code == 400
-    assert "access-control-allow-origin" not in client.get("/ping", headers={"Origin": ALLOWED}).headers
+    assert (
+        "access-control-allow-origin"
+        not in client.get("/ping", headers={"Origin": ALLOWED}).headers
+    )
 
 
 # --- the real application, configured by the test environment (see tests/conftest.py) ---------
+
 
 def test_real_app_answers_preflight_for_a_configured_origin(client):
     r = client.options(

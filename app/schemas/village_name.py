@@ -6,8 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.schemas.source import SourceBrief
 
 NameType = Literal["alternative_spelling", "transliteration", "former", "historical"]
-Name150 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
-Language = Annotated[str, Field(pattern=r"^[a-z]{2}$", description="ISO 639-1 code, e.g. ar, en")]
+Name150 = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)
+]
+Language = Annotated[
+    str, Field(pattern=r"^[a-z]{2}$", description="ISO 639-1 code, e.g. ar, en")
+]
 
 
 class VillageNameCreate(BaseModel):

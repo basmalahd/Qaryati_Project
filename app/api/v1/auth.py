@@ -3,7 +3,11 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.auth import (
-    LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UserRead,
+    LoginRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserRead,
 )
 from app.services.auth_service import AuthService
 

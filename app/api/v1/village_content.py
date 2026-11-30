@@ -5,19 +5,40 @@ from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import Role, User
 from app.schemas.content import (
-    EconomicCategory, EconomicCreate, EconomicRead, EconomicUpdate, EventCreate, EventRead,
-    EventUpdate, FacilityCreate, FacilityRead, FacilityType, FacilityUpdate, HeritageCategory,
-    HeritageCreate, HeritageRead, HeritageUpdate, LandmarkCategory, LandmarkCreate, LandmarkRead,
+    EconomicCategory,
+    EconomicCreate,
+    EconomicRead,
+    EconomicUpdate,
+    EventCreate,
+    EventRead,
+    EventUpdate,
+    FacilityCreate,
+    FacilityRead,
+    FacilityType,
+    FacilityUpdate,
+    HeritageCategory,
+    HeritageCreate,
+    HeritageRead,
+    HeritageUpdate,
+    LandmarkCategory,
+    LandmarkCreate,
+    LandmarkRead,
     LandmarkUpdate,
 )
 from app.services.village_content_service import (
-    EconomyService, EventService, FacilityService, HeritageService, LandmarkService,
+    EconomyService,
+    EventService,
+    FacilityService,
+    HeritageService,
+    LandmarkService,
 )
 
 WRITERS = (Role.EDITOR, Role.ADMIN)
 
 
-def _mount_write_routes(router: APIRouter, service_cls, create_schema, update_schema, read_schema):
+def _mount_write_routes(
+    router: APIRouter, service_cls, create_schema, update_schema, read_schema
+):
     """POST / PATCH / DELETE are identical for every village-content resource."""
 
     @router.post("", response_model=read_schema, status_code=status.HTTP_201_CREATED)
@@ -68,7 +89,9 @@ def list_events(
 _mount_write_routes(events_router, EventService, EventCreate, EventUpdate, EventRead)
 
 # ---- landmarks ---------------------------------------------------------
-landmarks_router = APIRouter(prefix="/villages/{village_id}/landmarks", tags=["landmarks"])
+landmarks_router = APIRouter(
+    prefix="/villages/{village_id}/landmarks", tags=["landmarks"]
+)
 
 
 @landmarks_router.get("", response_model=list[LandmarkRead])
@@ -81,7 +104,9 @@ def list_landmarks(
     return LandmarkService(db).list(village_id, category)
 
 
-_mount_write_routes(landmarks_router, LandmarkService, LandmarkCreate, LandmarkUpdate, LandmarkRead)
+_mount_write_routes(
+    landmarks_router, LandmarkService, LandmarkCreate, LandmarkUpdate, LandmarkRead
+)
 
 # ---- heritage ----------------------------------------------------------
 heritage_router = APIRouter(prefix="/villages/{village_id}/heritage", tags=["heritage"])
@@ -97,7 +122,9 @@ def list_heritage(
     return HeritageService(db).list(village_id, category)
 
 
-_mount_write_routes(heritage_router, HeritageService, HeritageCreate, HeritageUpdate, HeritageRead)
+_mount_write_routes(
+    heritage_router, HeritageService, HeritageCreate, HeritageUpdate, HeritageRead
+)
 
 # ---- economy -----------------------------------------------------------
 economy_router = APIRouter(prefix="/villages/{village_id}/economy", tags=["economy"])
@@ -113,10 +140,14 @@ def list_economy(
     return EconomyService(db).list(village_id, category)
 
 
-_mount_write_routes(economy_router, EconomyService, EconomicCreate, EconomicUpdate, EconomicRead)
+_mount_write_routes(
+    economy_router, EconomyService, EconomicCreate, EconomicUpdate, EconomicRead
+)
 
 # ---- facilities --------------------------------------------------------
-facilities_router = APIRouter(prefix="/villages/{village_id}/facilities", tags=["facilities"])
+facilities_router = APIRouter(
+    prefix="/villages/{village_id}/facilities", tags=["facilities"]
+)
 
 
 @facilities_router.get("", response_model=list[FacilityRead])
@@ -129,8 +160,14 @@ def list_facilities(
     return FacilityService(db).list(village_id, facility_type)
 
 
-_mount_write_routes(facilities_router, FacilityService, FacilityCreate, FacilityUpdate, FacilityRead)
+_mount_write_routes(
+    facilities_router, FacilityService, FacilityCreate, FacilityUpdate, FacilityRead
+)
 
 content_routers = [
-    events_router, landmarks_router, heritage_router, economy_router, facilities_router,
+    events_router,
+    landmarks_router,
+    heritage_router,
+    economy_router,
+    facilities_router,
 ]
