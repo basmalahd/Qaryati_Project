@@ -23,6 +23,17 @@ docker compose up --build
 - Swagger: http://localhost:8000/docs
 - Health: http://localhost:8000/api/v1/health
 
+## Seed data
+
+```
+# Demo data: 8 real villages with illustrative (not official) population values
+docker compose exec api python -m app.scripts.seed_demo_data
+
+# Bulk synthetic data for performance tests (k6)
+docker compose exec api python -m app.scripts.seed_performance_data
+```
+
+Each script has a `--clean` option that removes only its own rows (`demo-village-%` and `seed-village-%`). Both scripts insert with direct SQL, so they do not write audit-log entries.
 
 ## Test
 
