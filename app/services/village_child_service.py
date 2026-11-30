@@ -31,7 +31,9 @@ class VillageChildService:
         self.villages = VillageRepository(db)
         self.sources = SourceRepository(db)
         self.audit = AuditService(db)
-        self._audited = [c for c in self.model.__table__.columns.keys() if c not in _NOT_AUDITED]
+        self._audited = [
+            c for c in self.model.__table__.columns.keys() if c not in _NOT_AUDITED
+        ]
 
     # ---- hooks for subclasses ----------------------------------------
     def ordering(self) -> list:
@@ -41,7 +43,9 @@ class VillageChildService:
         """Cross-field business rules, applied to the full state after a create/update."""
 
     # ---- queries -----------------------------------------------------
-    def _list(self, village_id: int, filters: dict | None = None, extra: list | None = None):
+    def _list(
+        self, village_id: int, filters: dict | None = None, extra: list | None = None
+    ):
         self._require_village(village_id)
         return self.repo.list_for_village(village_id, filters, extra, self.ordering())
 
@@ -54,7 +58,9 @@ class VillageChildService:
         self._reject_duplicate(village_id, values)
 
         item = self.repo.add(self.model(village_id=village_id, **values))
-        self.audit.record(actor, "create", self.entity_type, item.id, {"after": self._snapshot(item)})
+        self.audit.record(
+            actor, "create", self.entity_type, item.id, {"after": self._snapshot(item)}
+        )
         self.db.commit()
         return self.repo.get(village_id, item.id)
 
@@ -64,7 +70,10 @@ class VillageChildService:
         merged = {**self._snapshot(item), **changes}
         self.validate_state(merged)
 
-        if changes.get("source_id") is not None and changes["source_id"] != item.source_id:
+        if (
+            changes.get("source_id") is not None
+            and changes["source_id"] != item.source_id
+        ):
             self._require_source(changes["source_id"])
         if any(getattr(item, k) != merged[k] for k in self.unique_keys):
             self._reject_duplicate(village_id, merged, exclude_id=item.id)
@@ -78,7 +87,13 @@ class VillageChildService:
         if not after:
             return item
 
-        self.audit.record(actor, "update", self.entity_type, item.id, {"before": before, "after": after})
+        self.audit.record(
+            actor,
+            "update",
+            self.entity_type,
+            item.id,
+            {"before": before, "after": after},
+        )
         self.db.commit()
         return self.repo.get(village_id, item_id)
 
@@ -86,7 +101,9 @@ class VillageChildService:
         item = self._get(village_id, item_id)
         snapshot = self._snapshot(item)
         self.repo.delete(item)
-        self.audit.record(actor, "delete", self.entity_type, item_id, {"before": snapshot})
+        self.audit.record(
+            actor, "delete", self.entity_type, item_id, {"before": snapshot}
+        )
         self.db.commit()
 
     # ---- helpers -----------------------------------------------------
@@ -107,10 +124,13 @@ class VillageChildService:
     def _require_source(self, source_id: int | None) -> None:
         if source_id is not None and not self.sources.get(source_id):
             raise UnprocessableError(
-                "Source does not exist", [{"field": "source_id", "message": "unknown source"}]
+                "Source does not exist",
+                [{"field": "source_id", "message": "unknown source"}],
             )
 
-    def _reject_duplicate(self, village_id: int, values: dict, exclude_id: int | None = None) -> None:
+    def _reject_duplicate(
+        self, village_id: int, values: dict, exclude_id: int | None = None
+    ) -> None:
         if not self.unique_keys:
             return
         keys = {k: values[k] for k in self.unique_keys}

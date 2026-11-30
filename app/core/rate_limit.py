@@ -22,7 +22,10 @@ _hits: dict[tuple[str, str], deque[float]] = defaultdict(deque)
 
 def _enabled() -> bool:
     return os.getenv("RATE_LIMIT_ENABLED", "true").strip().lower() not in {
-        "0", "false", "no", "off"
+        "0",
+        "false",
+        "no",
+        "off",
     }
 
 

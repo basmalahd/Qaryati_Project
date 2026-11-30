@@ -11,7 +11,9 @@ router = APIRouter(prefix="/governorates", tags=["governorates"])
 
 
 @router.get("", response_model=list[GovernorateRead])
-def list_governorates(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def list_governorates(
+    db: Session = Depends(get_db), _user: User = Depends(get_current_user)
+):
     return GovernorateService(db).list_all()
 
 

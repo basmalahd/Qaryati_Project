@@ -4,7 +4,15 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.session import Base
 from app.models.mixins import TimestampMixin
 
-SOURCE_TYPES = ("book", "census", "official", "website", "article", "oral_history", "other")
+SOURCE_TYPES = (
+    "book",
+    "census",
+    "official",
+    "website",
+    "article",
+    "oral_history",
+    "other",
+)
 _TYPES_SQL = ",".join(f"'{t}'" for t in SOURCE_TYPES)
 
 
@@ -18,7 +26,9 @@ class Source(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(300), nullable=False)
-    source_type: Mapped[str] = mapped_column(String(30), nullable=False, default="other")
+    source_type: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="other"
+    )
     author: Mapped[str | None] = mapped_column(String(200))
     url: Mapped[str | None] = mapped_column(String(500))
     publication_year: Mapped[int | None] = mapped_column(Integer)

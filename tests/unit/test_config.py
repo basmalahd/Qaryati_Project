@@ -28,6 +28,7 @@ def clean_env(monkeypatch, tmp_path):
 
 # --- environments -----------------------------------------------------------------------------
 
+
 def test_development_config(clean_env):
     s = make(app_env="development")
     assert s.app_env is AppEnv.DEVELOPMENT
@@ -51,7 +52,10 @@ def test_production_config_with_strong_values(clean_env):
 
 
 def test_environment_name_is_case_insensitive(clean_env):
-    assert make(app_env="  Production ", cors_origins=PROD_ORIGIN).app_env is AppEnv.PRODUCTION
+    assert (
+        make(app_env="  Production ", cors_origins=PROD_ORIGIN).app_env
+        is AppEnv.PRODUCTION
+    )
 
 
 def test_unknown_environment_is_rejected(clean_env):
@@ -60,6 +64,7 @@ def test_unknown_environment_is_rejected(clean_env):
 
 
 # --- CORS origins -----------------------------------------------------------------------------
+
 
 def test_cors_origins_comma_separated(clean_env):
     s = make(cors_origins=" http://localhost:3000 , http://localhost:5173,, ")
@@ -104,7 +109,13 @@ def test_wildcard_is_rejected_in_production(clean_env, origins):
 
 @pytest.mark.parametrize(
     "origin",
-    ["app.qaryati.ps", "https://app.qaryati.ps/", "https://app.qaryati.ps/x", "ftp://app.qaryati.ps", "null"],
+    [
+        "app.qaryati.ps",
+        "https://app.qaryati.ps/",
+        "https://app.qaryati.ps/x",
+        "ftp://app.qaryati.ps",
+        "null",
+    ],
 )
 def test_malformed_origin_is_rejected_in_production(clean_env, origin):
     with pytest.raises(ValidationError, match="Invalid CORS origin"):
@@ -117,18 +128,21 @@ def test_empty_cors_origins_are_valid_in_production(clean_env):
 
 # --- JWT secret -------------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize(
     "secret",
     [
-        DEV_COMMITTED_SECRET,        # the value that used to be committed in .env.example
-        "t" * 64,                    # the test-suite secret: long but one repeated character
+        DEV_COMMITTED_SECRET,  # the value that used to be committed in .env.example
+        "t" * 64,  # the test-suite secret: long but one repeated character
         "change_me_" * 5,
         "ChangeMe-" + "aB3$xY9!" * 4,
         "my-super-password-for-qaryati-prod-2026",  # contains the "password" marker
         "your-secret-key-goes-here-replace-me-1",
     ],
 )
-def test_default_weak_or_placeholder_secret_is_rejected_in_production(clean_env, secret):
+def test_default_weak_or_placeholder_secret_is_rejected_in_production(
+    clean_env, secret
+):
     with pytest.raises(ValidationError, match="JWT_SECRET_KEY"):
         make(app_env="production", jwt_secret_key=secret)
 
@@ -145,6 +159,7 @@ def test_non_production_keeps_accepting_long_secrets(clean_env, app_env):
 
 
 # --- .env handling ----------------------------------------------------------------------------
+
 
 def _write_dotenv(path, **values):
     path.write_text("".join(f"{k}={v}\n" for k, v in values.items()), encoding="utf-8")
@@ -165,7 +180,9 @@ def test_development_loads_the_env_file(clean_env, tmp_path):
 
 def test_real_environment_variables_beat_the_env_file(clean_env, tmp_path):
     _write_dotenv(
-        tmp_path / ".env", DATABASE_URL="sqlite:///from-dotenv", JWT_SECRET_KEY=STRONG_SECRET
+        tmp_path / ".env",
+        DATABASE_URL="sqlite:///from-dotenv",
+        JWT_SECRET_KEY=STRONG_SECRET,
     )
     clean_env.setenv("DATABASE_URL", "sqlite:///from-env")
     assert build_settings().database_url == "sqlite:///from-env"
@@ -186,7 +203,9 @@ def test_production_does_not_load_the_env_file(clean_env, tmp_path):
     assert {"database_url", "jwt_secret_key"} <= missing
 
 
-def test_production_ignores_env_file_values_but_uses_real_variables(clean_env, tmp_path):
+def test_production_ignores_env_file_values_but_uses_real_variables(
+    clean_env, tmp_path
+):
     _write_dotenv(
         tmp_path / ".env",
         DATABASE_URL="sqlite:///from-dotenv",

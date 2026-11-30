@@ -20,7 +20,9 @@ class VillageChildRepository:
     ) -> list:
         m = self.model
         conditions = [m.village_id == village_id]
-        conditions += [getattr(m, k) == v for k, v in (filters or {}).items() if v is not None]
+        conditions += [
+            getattr(m, k) == v for k, v in (filters or {}).items() if v is not None
+        ]
         conditions += extra or []
         stmt = (
             select(m)
@@ -40,9 +42,13 @@ class VillageChildRepository:
         )
         return self.db.scalars(stmt).unique().one_or_none()
 
-    def find_duplicate(self, village_id: int, keys: dict[str, Any], exclude_id: int | None = None):
+    def find_duplicate(
+        self, village_id: int, keys: dict[str, Any], exclude_id: int | None = None
+    ):
         m = self.model
-        stmt = select(m).where(m.village_id == village_id, *[getattr(m, k) == v for k, v in keys.items()])
+        stmt = select(m).where(
+            m.village_id == village_id, *[getattr(m, k) == v for k, v in keys.items()]
+        )
         if exclude_id is not None:
             stmt = stmt.where(m.id != exclude_id)
         return self.db.scalars(stmt).first()

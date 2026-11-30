@@ -27,12 +27,17 @@ class LocalAuthorityService:
             )
         authority = self.repo.add(LocalAuthority(**data.model_dump()))
         self.audit.record(
-            actor, "create", "local_authority", authority.id,
-            {"after": {
-                "name_ar": authority.name_ar,
-                "name_en": authority.name_en,
-                "authority_type": authority.authority_type,
-            }},
+            actor,
+            "create",
+            "local_authority",
+            authority.id,
+            {
+                "after": {
+                    "name_ar": authority.name_ar,
+                    "name_en": authority.name_en,
+                    "authority_type": authority.authority_type,
+                }
+            },
         )
         self.db.commit()
         self.db.refresh(authority)

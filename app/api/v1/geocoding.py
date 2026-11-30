@@ -22,7 +22,9 @@ def search_places(
     return LocationService(db, geocoder).search(q, limit)
 
 
-@router.get("/villages/{village_id}/location-suggestions", response_model=LocationSuggestions)
+@router.get(
+    "/villages/{village_id}/location-suggestions", response_model=LocationSuggestions
+)
 def location_suggestions(
     village_id: int = Path(ge=1),
     db: Session = Depends(get_db),

@@ -7,8 +7,14 @@ from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _PLACEHOLDER_MARKERS = (
-    "change_me", "changeme", "example", "placeholder", "secret",
-    "password", "default", "qaryati_local_dev",
+    "change_me",
+    "changeme",
+    "example",
+    "placeholder",
+    "secret",
+    "password",
+    "default",
+    "qaryati_local_dev",
 )
 _MIN_DISTINCT_SECRET_CHARS = 10
 
@@ -28,8 +34,12 @@ def _parse_origins(raw: str) -> list[str]:
         try:
             items = json.loads(raw)
         except json.JSONDecodeError as exc:
-            raise ValueError("CORS_ORIGINS looks like JSON but is not valid JSON") from exc
-        if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
+            raise ValueError(
+                "CORS_ORIGINS looks like JSON but is not valid JSON"
+            ) from exc
+        if not isinstance(items, list) or not all(
+            isinstance(item, str) for item in items
+        ):
             raise ValueError("CORS_ORIGINS JSON must be an array of strings")
     else:
         items = raw.split(",")
@@ -85,14 +95,16 @@ class Settings(BaseSettings):
 
         for origin in self.cors_origins_list:
             if "*" in origin:
-                raise ValueError("CORS_ORIGINS must not contain wildcards in production")
+                raise ValueError(
+                    "CORS_ORIGINS must not contain wildcards in production"
+                )
             parts = urlsplit(origin)
             if (
-                    parts.scheme not in ("http", "https")
-                    or not parts.netloc
-                    or parts.path
-                    or parts.query
-                    or parts.fragment
+                parts.scheme not in ("http", "https")
+                or not parts.netloc
+                or parts.path
+                or parts.query
+                or parts.fragment
             ):
                 raise ValueError(
                     f"Invalid CORS origin {origin!r}: use scheme://host[:port] "
@@ -103,7 +115,9 @@ class Settings(BaseSettings):
         if any(marker in lowered for marker in _PLACEHOLDER_MARKERS):
             raise ValueError("JWT_SECRET_KEY looks like a default or placeholder value")
         if len(set(self.jwt_secret_key)) < _MIN_DISTINCT_SECRET_CHARS:
-            raise ValueError("JWT_SECRET_KEY is too weak (not enough distinct characters)")
+            raise ValueError(
+                "JWT_SECRET_KEY is too weak (not enough distinct characters)"
+            )
         return self
 
 

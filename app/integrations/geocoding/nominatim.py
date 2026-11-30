@@ -6,7 +6,9 @@ from typing import Callable
 import httpx
 
 from app.integrations.geocoding.base import (
-    GeocodingBadResponseError, GeocodingUnavailableError, GeoLocation,
+    GeocodingBadResponseError,
+    GeocodingUnavailableError,
+    GeoLocation,
 )
 
 logger = logging.getLogger("app.integrations.geocoding")
@@ -67,20 +69,34 @@ class NominatimGeocoder:
                     last_problem = f"HTTP {response.status_code}"
                     retry_after = self._retry_after(response)
                 else:
-                    logger.warning("Geocoding provider rejected request: HTTP %s", response.status_code)
-                    raise GeocodingBadResponseError(f"Provider answered HTTP {response.status_code}")
+                    logger.warning(
+                        "Geocoding provider rejected request: HTTP %s",
+                        response.status_code,
+                    )
+                    raise GeocodingBadResponseError(
+                        f"Provider answered HTTP {response.status_code}"
+                    )
 
             if attempt < self._max_retries:
-                delay = retry_after if retry_after is not None else min(
-                    self._backoff_base * (2**attempt), MAX_BACKOFF_SECONDS
+                delay = (
+                    retry_after
+                    if retry_after is not None
+                    else min(self._backoff_base * (2**attempt), MAX_BACKOFF_SECONDS)
                 )
                 logger.warning(
                     "Geocoding attempt %d/%d failed (%s); retrying in %.1fs",
-                    attempt + 1, self._max_retries + 1, last_problem, delay,
+                    attempt + 1,
+                    self._max_retries + 1,
+                    last_problem,
+                    delay,
                 )
                 self._sleep(delay)
 
-        logger.error("Geocoding gave up after %d attempts (%s)", self._max_retries + 1, last_problem)
+        logger.error(
+            "Geocoding gave up after %d attempts (%s)",
+            self._max_retries + 1,
+            last_problem,
+        )
         raise GeocodingUnavailableError(last_problem)
 
     # ---- internals ---------------------------------------------------
@@ -98,7 +114,11 @@ class NominatimGeocoder:
     def _retry_after(response: httpx.Response) -> float | None:
         raw = response.headers.get("Retry-After")
         try:
-            return min(max(float(raw), 0.0), MAX_BACKOFF_SECONDS) if raw is not None else None
+            return (
+                min(max(float(raw), 0.0), MAX_BACKOFF_SECONDS)
+                if raw is not None
+                else None
+            )
         except ValueError:  # HTTP-date form: ignore and use normal backoff
             return None
 

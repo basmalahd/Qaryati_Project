@@ -11,8 +11,16 @@ from app.schemas.village import VillageCreate, VillageUpdate
 from app.services.audit_service import AuditService
 
 _FIELDS = (
-    "slug", "name_ar", "name_en", "name_origin", "historical_overview",
-    "latitude", "longitude", "elevation_m", "area_km2", "governorate_id",
+    "slug",
+    "name_ar",
+    "name_en",
+    "name_origin",
+    "historical_overview",
+    "latitude",
+    "longitude",
+    "elevation_m",
+    "area_km2",
+    "governorate_id",
     "local_authority_id",
 )
 
@@ -33,7 +41,9 @@ class VillageService:
 
     # ---- queries -----------------------------------------------------
     def search(self, q, governorate_id, sort, order, page, page_size) -> dict:
-        items, total = self.villages.search(q, governorate_id, sort, order, page, page_size)
+        items, total = self.villages.search(
+            q, governorate_id, sort, order, page, page_size
+        )
         return build_page(items, total, page, page_size)
 
     def get(self, village_id: int) -> Village:
@@ -56,7 +66,9 @@ class VillageService:
                 [{"field": "slug", "message": "already in use"}],
             )
         village = self.villages.add(Village(**data.model_dump()))
-        self.audit.record(actor, "create", "village", village.id, {"after": _snapshot(village)})
+        self.audit.record(
+            actor, "create", "village", village.id, {"after": _snapshot(village)}
+        )
         self.db.commit()  # village + audit entry are atomic
         return self.get(village.id)
 
@@ -64,7 +76,10 @@ class VillageService:
         village = self.get(village_id)
         changes = data.model_dump(exclude_unset=True)
 
-        if "governorate_id" in changes and changes["governorate_id"] != village.governorate_id:
+        if (
+            "governorate_id" in changes
+            and changes["governorate_id"] != village.governorate_id
+        ):
             self._require_governorate(changes["governorate_id"])
         new_authority = changes.get("local_authority_id")
         if new_authority is not None and new_authority != village.local_authority_id:
@@ -81,7 +96,12 @@ class VillageService:
         if (lat is None) != (lon is None):
             raise UnprocessableError(
                 "latitude and longitude must be provided together",
-                [{"field": "latitude", "message": "must be set together with longitude"}],
+                [
+                    {
+                        "field": "latitude",
+                        "message": "must be set together with longitude",
+                    }
+                ],
             )
 
         before, after = {}, {}
@@ -94,7 +114,9 @@ class VillageService:
         if not after:  # nothing really changed: no write, no audit noise
             return village
 
-        self.audit.record(actor, "update", "village", village.id, {"before": before, "after": after})
+        self.audit.record(
+            actor, "update", "village", village.id, {"before": before, "after": after}
+        )
         self.db.commit()
         return self.get(village_id)
 

@@ -5,7 +5,11 @@ from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import Role, User
 from app.schemas.population import (
-    PopulationCreate, PopulationRead, PopulationStatusUpdate, PopulationUpdate, VerificationStatus,
+    PopulationCreate,
+    PopulationRead,
+    PopulationStatusUpdate,
+    PopulationUpdate,
+    VerificationStatus,
 )
 from app.services.population_service import PopulationService
 
@@ -21,7 +25,9 @@ def population_history(
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
 ):
-    return PopulationService(db).history(village_id, verification_status, from_year, to_year)
+    return PopulationService(db).history(
+        village_id, verification_status, from_year, to_year
+    )
 
 
 @router.post("", response_model=PopulationRead, status_code=status.HTTP_201_CREATED)

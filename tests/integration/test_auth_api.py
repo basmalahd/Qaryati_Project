@@ -6,8 +6,10 @@ ERROR_KEYS = {"timestamp", "status", "code", "message", "details", "traceId"}
 
 
 def register(client, email="ali@example.com", password="Password123", name="Ali"):
-    return client.post(f"{API}/auth/register",
-                       json={"email": email, "password": password, "full_name": name})
+    return client.post(
+        f"{API}/auth/register",
+        json={"email": email, "password": password, "full_name": name},
+    )
 
 
 def login(client, email="ali@example.com", password="Password123"):
@@ -20,8 +22,14 @@ def bearer(token):
 
 def make_admin(session_factory):
     with session_factory() as db:
-        db.add(User(email="admin@example.com", full_name="Admin",
-                    hashed_password=hash_password("AdminPass123"), role="admin"))
+        db.add(
+            User(
+                email="admin@example.com",
+                full_name="Admin",
+                hashed_password=hash_password("AdminPass123"),
+                role="admin",
+            )
+        )
         db.commit()
 
 
@@ -53,7 +61,9 @@ def test_login_success_and_wrong_password(client):
     register(client)
     ok = login(client)
     assert ok.status_code == 200
-    assert {"access_token", "refresh_token", "token_type", "expires_in"} <= set(ok.json())
+    assert {"access_token", "refresh_token", "token_type", "expires_in"} <= set(
+        ok.json()
+    )
 
     bad = login(client, password="WrongPassword1")
     assert bad.status_code == 401
@@ -77,27 +87,38 @@ def test_me_requires_valid_token(client):
 def test_viewer_cannot_change_roles_but_admin_can(client, session_factory):
     register(client)
     viewer_token = login(client).json()["access_token"]
-    r = client.patch(f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(viewer_token))
+    r = client.patch(
+        f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(viewer_token)
+    )
     assert r.status_code == 403 and r.json()["code"] == "FORBIDDEN"
 
     make_admin(session_factory)
-    admin_token = login(client, "admin@example.com", "AdminPass123").json()["access_token"]
-    r = client.patch(f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(admin_token))
+    admin_token = login(client, "admin@example.com", "AdminPass123").json()[
+        "access_token"
+    ]
+    r = client.patch(
+        f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(admin_token)
+    )
     assert r.status_code == 200 and r.json()["role"] == "editor"
 
-    missing = client.patch(f"{API}/users/999/role", json={"role": "editor"},
-                           headers=bearer(admin_token))
+    missing = client.patch(
+        f"{API}/users/999/role", json={"role": "editor"}, headers=bearer(admin_token)
+    )
     assert missing.status_code == 404
 
 
 def test_refresh_flow(client):
     register(client)
     tokens = login(client).json()
-    r = client.post(f"{API}/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    r = client.post(
+        f"{API}/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+    )
     assert r.status_code == 200
 
     # an access token must not be usable as a refresh token
-    bad = client.post(f"{API}/auth/refresh", json={"refresh_token": tokens["access_token"]})
+    bad = client.post(
+        f"{API}/auth/refresh", json={"refresh_token": tokens["access_token"]}
+    )
     assert bad.status_code == 401
 
 
@@ -108,13 +129,18 @@ def test_unknown_route_uses_unified_error_and_request_id(client):
     assert r.json()["traceId"] == "abc123"
     assert r.headers["x-request-id"] == "abc123"
 
+
 def test_role_change_is_audited_with_actor_and_before_after(client, session_factory):
     register(client)  # becomes user 1 (viewer)
     make_admin(session_factory)  # becomes user 2 (admin)
-    admin_token = login(client, "admin@example.com", "AdminPass123").json()["access_token"]
+    admin_token = login(client, "admin@example.com", "AdminPass123").json()[
+        "access_token"
+    ]
     admin_id = client.get(f"{API}/users/me", headers=bearer(admin_token)).json()["id"]
 
-    r = client.patch(f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(admin_token))
+    r = client.patch(
+        f"{API}/users/1/role", json={"role": "editor"}, headers=bearer(admin_token)
+    )
     assert r.status_code == 200
 
     logs = client.get(f"{API}/audit-logs?entity_type=user", headers=bearer(admin_token))
@@ -124,4 +150,7 @@ def test_role_change_is_audited_with_actor_and_before_after(client, session_fact
     entry = entries[0]
     assert entry["action"] == "update"
     assert entry["user_id"] == admin_id
-    assert entry["changes"] == {"before": {"role": "viewer"}, "after": {"role": "editor"}}
+    assert entry["changes"] == {
+        "before": {"role": "viewer"},
+        "after": {"role": "editor"},
+    }

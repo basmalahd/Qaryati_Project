@@ -12,7 +12,9 @@ class TTLCache:
     Deliberately behind a tiny interface (get/set) so Redis can replace it later.
     """
 
-    def __init__(self, max_size: int = 1000, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self, max_size: int = 1000, clock: Callable[[], float] = time.monotonic
+    ):
         self._max_size = max_size
         self._clock = clock
         self._data: OrderedDict[Any, tuple[float, Any]] = OrderedDict()

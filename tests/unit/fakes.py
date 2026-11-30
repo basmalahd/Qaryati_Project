@@ -1,9 +1,12 @@
 """In-memory stand-ins so services can be unit-tested without a database."""
+
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 USER = SimpleNamespace(id=7)
-SOURCE = SimpleNamespace(id=1, title="PCBS Census", source_type="census", publication_year=1997)
+SOURCE = SimpleNamespace(
+    id=1, title="PCBS Census", source_type="census", publication_year=1997
+)
 
 
 def make_db(calls: list) -> MagicMock:

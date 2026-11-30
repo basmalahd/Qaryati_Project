@@ -1,8 +1,20 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
-    audit, auth, geocoding, governorates, health, local_authorities, nearby, population, sources, stats, users,
-    village_content, village_names, villages,
+    audit,
+    auth,
+    geocoding,
+    governorates,
+    health,
+    local_authorities,
+    nearby,
+    population,
+    sources,
+    stats,
+    users,
+    village_content,
+    village_names,
+    villages,
 )
 
 api_router = APIRouter()

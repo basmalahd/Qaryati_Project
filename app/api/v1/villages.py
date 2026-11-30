@@ -7,7 +7,12 @@ from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import Role, User
 from app.schemas.common import Page
-from app.schemas.village import VillageCreate, VillageDetail, VillageSummary, VillageUpdate
+from app.schemas.village import (
+    VillageCreate,
+    VillageDetail,
+    VillageSummary,
+    VillageUpdate,
+)
 from app.services.village_service import VillageService
 
 router = APIRouter(prefix="/villages", tags=["villages"])
@@ -18,7 +23,9 @@ SortOrder = Literal["asc", "desc"]
 
 @router.get("", response_model=Page[VillageSummary])
 def list_villages(
-    q: str | None = Query(None, max_length=100, description="Search in Arabic/English/alternative names"),
+    q: str | None = Query(
+        None, max_length=100, description="Search in Arabic/English/alternative names"
+    ),
     governorate_id: int | None = Query(None, ge=1),
     sort: SortField = "name_ar",
     order: SortOrder = "asc",
@@ -32,7 +39,9 @@ def list_villages(
 
 @router.get("/{village_id}", response_model=VillageDetail)
 def get_village(
-    village_id: int, db: Session = Depends(get_db), _user: User = Depends(get_current_user)
+    village_id: int,
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
 ):
     return VillageService(db).get(village_id)
 

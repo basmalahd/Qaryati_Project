@@ -22,7 +22,10 @@ class GovernorateService:
             raise ConflictError("A governorate with this name already exists")
         gov = self.repo.add(Governorate(name_ar=data.name_ar, name_en=data.name_en))
         self.audit.record(
-            actor, "create", "governorate", gov.id,
+            actor,
+            "create",
+            "governorate",
+            gov.id,
             {"after": {"name_ar": gov.name_ar, "name_en": gov.name_en}},
         )
         self.db.commit()

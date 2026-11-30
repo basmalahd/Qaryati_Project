@@ -25,7 +25,9 @@ def list_sources(
 
 @router.get("/{source_id}", response_model=SourceRead)
 def get_source(
-    source_id: int = Path(ge=1), db: Session = Depends(get_db), _user: User = Depends(get_current_user)
+    source_id: int = Path(ge=1),
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
 ):
     return SourceService(db).get(source_id)
 

@@ -9,7 +9,11 @@ class PopulationRepository:
         self.db = db
 
     def list_for_village(
-        self, village_id: int, status: str | None, from_year: int | None, to_year: int | None
+        self,
+        village_id: int,
+        status: str | None,
+        from_year: int | None,
+        to_year: int | None,
     ) -> list[PR]:
         conditions = [PR.village_id == village_id]
         if status:
@@ -39,7 +43,9 @@ class PopulationRepository:
         self, village_id: int, year: int, source_id: int, exclude_id: int | None = None
     ) -> PR | None:
         stmt = select(PR).where(
-            PR.village_id == village_id, PR.reference_year == year, PR.source_id == source_id
+            PR.village_id == village_id,
+            PR.reference_year == year,
+            PR.source_id == source_id,
         )
         if exclude_id is not None:
             stmt = stmt.where(PR.id != exclude_id)

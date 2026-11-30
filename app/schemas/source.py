@@ -3,8 +3,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-SourceType = Literal["book", "census", "official", "website", "article", "oral_history", "other"]
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+SourceType = Literal[
+    "book", "census", "official", "website", "article", "oral_history", "other"
+]
+Title = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)
+]
 Url = Annotated[str, Field(max_length=500, pattern=r"^https?://\S+$")]
 
 

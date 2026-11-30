@@ -10,7 +10,12 @@ from app.schemas.population import PopulationCreate, PopulationRead, PopulationU
 from app.services.audit_service import AuditService
 
 _FIELDS = (
-    "village_id", "population", "reference_year", "source_id", "verification_status", "notes",
+    "village_id",
+    "population",
+    "reference_year",
+    "source_id",
+    "verification_status",
+    "notes",
 )
 
 
@@ -52,7 +57,9 @@ class PopulationService:
         ]
 
     # ---- commands ----------------------------------------------------
-    def create(self, village_id: int, data: PopulationCreate, actor: User) -> PopulationRead:
+    def create(
+        self, village_id: int, data: PopulationCreate, actor: User
+    ) -> PopulationRead:
         self._require_village(village_id)
         self._require_source(data.source_id)
         self._reject_duplicate(village_id, data.reference_year, data.source_id)
@@ -67,7 +74,13 @@ class PopulationService:
                 notes=data.notes,
             )
         )
-        self.audit.record(actor, "create", "population_record", record.id, {"after": _snapshot(record)})
+        self.audit.record(
+            actor,
+            "create",
+            "population_record",
+            record.id,
+            {"after": _snapshot(record)},
+        )
         self.db.commit()
         return self._read(village_id, record.id)
 
@@ -87,7 +100,9 @@ class PopulationService:
         new_year = changes.get("reference_year", record.reference_year)
         new_source = changes.get("source_id", record.source_id)
         if (new_year, new_source) != (record.reference_year, record.source_id):
-            self._reject_duplicate(village_id, new_year, new_source, exclude_id=record.id)
+            self._reject_duplicate(
+                village_id, new_year, new_source, exclude_id=record.id
+            )
 
         before, after = {}, {}
         for field, new_value in changes.items():
@@ -98,24 +113,38 @@ class PopulationService:
         if not after:
             return self._read(village_id, record_id)
 
-        if record.verification_status != "pending":  # e.g. 'disputed' -> needs fresh review
+        if (
+            record.verification_status != "pending"
+        ):  # e.g. 'disputed' -> needs fresh review
             before["verification_status"] = record.verification_status
             after["verification_status"] = "pending"
             record.verification_status = "pending"
 
-        self.audit.record(actor, "update", "population_record", record.id,
-                          {"before": before, "after": after})
+        self.audit.record(
+            actor,
+            "update",
+            "population_record",
+            record.id,
+            {"before": before, "after": after},
+        )
         self.db.commit()
         return self._read(village_id, record_id)
 
-    def set_status(self, village_id: int, record_id: int, status: str, actor: User) -> PopulationRead:
+    def set_status(
+        self, village_id: int, record_id: int, status: str, actor: User
+    ) -> PopulationRead:
         record = self._get_record(village_id, record_id)
         if record.verification_status == status:
             return self._read(village_id, record_id)
         self.audit.record(
-            actor, "update", "population_record", record.id,
-            {"before": {"verification_status": record.verification_status},
-             "after": {"verification_status": status}},
+            actor,
+            "update",
+            "population_record",
+            record.id,
+            {
+                "before": {"verification_status": record.verification_status},
+                "after": {"verification_status": status},
+            },
         )
         record.verification_status = status
         self.db.commit()
@@ -125,7 +154,9 @@ class PopulationService:
         record = self._get_record(village_id, record_id)
         snapshot = _snapshot(record)
         self.records.delete(record)
-        self.audit.record(actor, "delete", "population_record", record_id, {"before": snapshot})
+        self.audit.record(
+            actor, "delete", "population_record", record_id, {"before": snapshot}
+        )
         self.db.commit()
 
     # ---- helpers -----------------------------------------------------
@@ -136,7 +167,8 @@ class PopulationService:
     def _require_source(self, source_id: int) -> None:
         if not self.sources.get(source_id):
             raise UnprocessableError(
-                "Source does not exist", [{"field": "source_id", "message": "unknown source"}]
+                "Source does not exist",
+                [{"field": "source_id", "message": "unknown source"}],
             )
 
     def _reject_duplicate(self, village_id, year, source_id, exclude_id=None) -> None:
@@ -156,7 +188,11 @@ class PopulationService:
     def _read(self, village_id: int, record_id: int) -> PopulationRead:
         record = self.records.get(village_id, record_id)
         return PopulationRead.model_validate(record).model_copy(
-            update={"has_conflict": self.records.has_conflict(village_id, record.reference_year)}
+            update={
+                "has_conflict": self.records.has_conflict(
+                    village_id, record.reference_year
+                )
+            }
         )
 
     # ---- queries -----------------------------------------------------
